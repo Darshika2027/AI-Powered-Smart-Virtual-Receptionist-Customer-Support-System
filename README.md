@@ -33,3 +33,7 @@ December 31, 2026.
 
 ## Version Control
 Git and GitHub.
+
+## QA Documentation
+
+- [Bug Report Register](docs/BUG_REPORT.md) - Documented defects, reproduction steps, severity, priority and retesting status.
