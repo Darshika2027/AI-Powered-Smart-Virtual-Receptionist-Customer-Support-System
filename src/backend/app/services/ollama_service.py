@@ -5,23 +5,23 @@ from app.core.config import OLLAMA_BASE_URL, OLLAMA_MODEL
 from app.core.prompts import SYSTEM_PROMPT
 
 
-async def generate_response(prompt: str) -> str:
+async def generate_response(
+    messages: list[dict[str, str]]
+) -> str:
     try:
+        ollama_messages = [
+            {
+                "role": "system",
+                "content": SYSTEM_PROMPT
+            }
+        ] + messages
+
         async with httpx.AsyncClient(timeout=120.0) as client:
             response = await client.post(
                 f"{OLLAMA_BASE_URL}/api/chat",
                 json={
                     "model": OLLAMA_MODEL,
-                    "messages": [
-                        {
-                            "role": "system",
-                            "content": SYSTEM_PROMPT
-                        },
-                        {
-                            "role": "user",
-                            "content": prompt
-                        }
-                    ],
+                    "messages": ollama_messages,
                     "stream": False,
                     "options": {
                         "temperature": 0.3,
