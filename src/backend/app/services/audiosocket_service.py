@@ -1,0 +1,267 @@
+﻿import asyncio
+import logging
+import os
+import struct
+import wave
+from io import BytesIO
+from uuid import UUID
+
+from app.services.whisper_service import transcribe_audio
+from app.services.ollama_service import generate_response
+from app.services.tts_service import generate_speech
+from app.services.conversation_service import (
+    create_session,
+    get_history,
+    add_message,
+    delete_session,
+)
+
+logger = logging.getLogger("methmi.audiosocket")
+
+HOST = os.getenv("METHMI_AUDIOSOCKET_HOST", "0.0.0.0")
+PORT = int(os.getenv("METHMI_AUDIOSOCKET_PORT", "9019"))
+
+_server = None
+_connections = 0
+_last_error = None
+
+
+def _frame(frame_type: int, payload: bytes = b"") -> bytes:
+    if len(payload) > 65535:
+        raise ValueError("AudioSocket frame is too large")
+    return struct.pack("!BH", frame_type, len(payload)) + payload
+
+
+def _rms(pcm: bytes) -> float:
+    if len(pcm) < 2:
+        return 0.0
+    count = len(pcm) // 2
+    samples = struct.unpack("<" + "h" * count, pcm[:count * 2])
+    return (sum(x * x for x in samples) / count) ** 0.5
+
+
+def _wav_to_8khz(wav_bytes: bytes) -> bytes:
+    with wave.open(BytesIO(wav_bytes), "rb") as wav:
+        channels = wav.getnchannels()
+        width = wav.getsampwidth()
+        rate = wav.getframerate()
+        frames = wav.readframes(wav.getnframes())
+
+    if width != 2:
+        raise ValueError("Only 16-bit Piper WAV output is supported")
+
+    sample_count = len(frames) // 2
+    samples = struct.unpack("<" + "h" * sample_count, frames[:sample_count * 2])
+
+    if channels > 1:
+        samples = tuple(
+            int(sum(samples[i:i + channels]) / channels)
+            for i in range(0, len(samples) - channels + 1, channels)
+        )
+
+    if rate == 8000:
+        output = samples
+    else:
+        output_count = int(len(samples) * 8000 / rate)
+        output = []
+        for i in range(output_count):
+            position = i * rate / 8000
+            left = int(position)
+            right = min(left + 1, len(samples) - 1)
+            fraction = position - left
+            value = samples[left] * (1 - fraction) + samples[right] * fraction
+            output.append(max(-32768, min(32767, int(value))))
+        output = tuple(output)
+
+    return struct.pack("<" + "h" * len(output), *output) if output else b""
+
+
+async def _send_audio(writer, wav_bytes: bytes):
+    pcm = await asyncio.to_thread(_wav_to_8khz, wav_bytes)
+
+    # 320 bytes = 20 ms of 8 kHz, 16-bit mono audio.
+    for offset in range(0, len(pcm), 320):
+        chunk = pcm[offset:offset + 320]
+        writer.write(_frame(0x10, chunk))
+        await writer.drain()
+
+    # End of generated speech; do not send a hangup frame.
+    await asyncio.sleep(0.15)
+
+
+async def _process_utterance(pcm: bytes, writer, session_id: str):
+    global _last_error
+
+    if len(pcm) < 8000:
+        return
+
+    try:
+        buffer = BytesIO()
+        with wave.open(buffer, "wb") as wav:
+            wav.setnchannels(1)
+            wav.setsampwidth(2)
+            wav.setframerate(8000)
+            wav.writeframes(pcm)
+
+        transcript, detected_language = await asyncio.to_thread(
+            transcribe_audio,
+            buffer.getvalue(),
+            "caller.wav",
+            None,
+        )
+
+        if not transcript.strip():
+            return
+
+        language = detected_language if detected_language in ("si", "ta", "en") else "si"
+
+        logger.info("Caller transcript (%s): %s", language, transcript)
+
+        add_message(session_id, "user", transcript)
+        history = get_history(session_id)
+
+        answer = await generate_response(history)
+        add_message(session_id, "assistant", answer)
+
+        logger.info("AI response: %s", answer)
+
+        speech = await asyncio.to_thread(generate_speech, answer, language)
+        await _send_audio(writer, speech)
+
+        _last_error = None
+
+    except Exception as exc:
+        _last_error = str(exc)
+        logger.exception("AudioSocket AI processing failed")
+
+
+async def _read_frame(reader):
+    header = await reader.readexactly(3)
+    frame_type, length = struct.unpack("!BH", header)
+    payload = await reader.readexactly(length) if length else b""
+    return frame_type, payload
+
+
+async def _handle_client(reader, writer):
+    global _connections, _last_error
+
+    _connections += 1
+    session_id = None
+    speech_buffer = bytearray()
+    silence_frames = 0
+    speech_started = False
+
+    logger.info("AudioSocket client connected")
+
+    try:
+        # First packet must contain the 16-byte call UUID.
+        frame_type, payload = await asyncio.wait_for(
+            _read_frame(reader), timeout=10
+        )
+
+        if frame_type != 0x01 or len(payload) != 16:
+            raise ValueError("Invalid AudioSocket UUID handshake")
+
+        UUID(bytes=payload)
+        session_id = create_session()
+
+        logger.info("AudioSocket call session started: %s", session_id)
+
+        while True:
+            frame_type, payload = await _read_frame(reader)
+
+            if frame_type == 0x00:
+                logger.info("AudioSocket hangup received")
+                break
+
+            if frame_type == 0x03:
+                logger.info("DTMF received")
+                continue
+
+            if frame_type != 0x10:
+                continue
+
+            if not payload:
+                continue
+
+            level = _rms(payload)
+
+            if level >= 500:
+                speech_started = True
+                silence_frames = 0
+                speech_buffer.extend(payload)
+            elif speech_started:
+                speech_buffer.extend(payload)
+                silence_frames += 1
+
+            # 0.8 seconds of silence after speech ends.
+            if speech_started and silence_frames >= 40:
+                if speech_buffer:
+                    await _process_utterance(
+                        bytes(speech_buffer), writer, session_id
+                    )
+                speech_buffer.clear()
+                silence_frames = 0
+                speech_started = False
+
+            # Limit a single utterance to approximately 12 seconds.
+            if len(speech_buffer) >= 192000:
+                await _process_utterance(
+                    bytes(speech_buffer), writer, session_id
+                )
+                speech_buffer.clear()
+                silence_frames = 0
+                speech_started = False
+
+    except asyncio.IncompleteReadError:
+        logger.info("AudioSocket connection closed")
+    except asyncio.TimeoutError:
+        _last_error = "AudioSocket handshake timed out"
+        logger.warning(_last_error)
+    except Exception as exc:
+        _last_error = str(exc)
+        logger.exception("AudioSocket client error")
+    finally:
+        if session_id:
+            try:
+                delete_session(session_id)
+            except Exception:
+                logger.exception("Conversation cleanup failed")
+
+        writer.close()
+        try:
+            await writer.wait_closed()
+        except Exception:
+            pass
+
+        _connections = max(0, _connections - 1)
+        logger.info("AudioSocket client disconnected")
+
+
+async def start_server():
+    global _server
+
+    if _server is not None:
+        return
+
+    _server = await asyncio.start_server(_handle_client, HOST, PORT)
+    logger.info("AudioSocket server listening on %s:%s", HOST, PORT)
+
+
+async def stop_server():
+    global _server
+
+    if _server is not None:
+        _server.close()
+        await _server.wait_closed()
+        _server = None
+
+
+def get_audio_status():
+    return {
+        "running": _server is not None,
+        "host": HOST,
+        "port": PORT,
+        "active_connections": _connections,
+        "last_error": _last_error,
+    }
