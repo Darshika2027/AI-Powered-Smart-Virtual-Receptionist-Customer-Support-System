@@ -1,0 +1,14 @@
+﻿flowchart TD
+    A[Customer] --> B[Existing Business Phone Number]
+    B --> C[SIP Provider]
+    C --> D[Asterisk PBX]
+    D --> E[Python FastAPI Voice Agent]
+
+    E --> F[Whisper - Speech to Text]
+    F --> G[Ollama - Gemma 3:1B]
+    G --> H[Piper TTS - Text to Speech]
+    H --> D
+    D --> I[Customer Receives AI Voice Response]
+
+    E --> J[(PostgreSQL Database)]
+    E --> K[SMTP Email Notifications]
