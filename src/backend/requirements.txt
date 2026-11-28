@@ -30,3 +30,5 @@ websockets==17.4
 faster-whisper
 
 python-multipart
+
+piper-tts
