@@ -10,6 +10,15 @@ from uuid import UUID
 from app.services.whisper_service import transcribe_audio
 from app.services.ollama_service import generate_response
 from app.services.tts_service import generate_speech
+from app.services.language_selection_service import (
+    get_menu_messages,
+    get_language_for_digit,
+    get_confirmation_message,
+    get_default_message,
+    get_error_message,
+    SELECTION_ATTEMPTS,
+    SELECTION_TIMEOUT_SECONDS,
+)
 from app.services.conversation_service import (
     create_session, get_history, add_message, delete_session
 )
@@ -112,7 +121,7 @@ async def _speak(writer, text: str, language: str):
     await _send_audio(writer, speech)
 
 
-async def _process_utterance(pcm: bytes, writer, session_id: str):
+async def _process_utterance(pcm: bytes, writer, session_id: str, language: str):
     global _last_error
 
     if len(pcm) < MIN_UTTERANCE_BYTES:
@@ -133,20 +142,19 @@ async def _process_utterance(pcm: bytes, writer, session_id: str):
             transcribe_audio,
             buffer.getvalue(),
             "caller.wav",
-            None
+            language
         )
 
         if not transcript.strip():
             logger.warning("Whisper returned an empty transcript")
             return
 
-        language = (
-            detected_language
-            if detected_language in ("si", "ta", "en")
-            else "si"
+        logger.info(
+            "Caller transcript [%s] (Whisper detected: %s): %s",
+            language,
+            detected_language,
+            transcript,
         )
-
-        logger.info("Caller transcript [%s]: %s", language, transcript)
 
         add_message(session_id, "user", transcript)
         history = get_history(session_id)
@@ -172,8 +180,8 @@ async def _process_utterance(pcm: bytes, writer, session_id: str):
         try:
             await _speak(
                 writer,
-                "Sorry, I am having a technical problem. Please try again.",
-                "en"
+                get_error_message(language),
+                language
             )
         except Exception:
             logger.exception("Unable to send error announcement")
@@ -184,6 +192,72 @@ async def _read_frame(reader):
     frame_type, length = struct.unpack("!BH", header)
     payload = await reader.readexactly(length) if length else b""
     return frame_type, payload
+
+
+async def _select_language(reader, writer):
+    """Play the multilingual IVR menu and collect one DTMF selection."""
+
+    for attempt in range(1, SELECTION_ATTEMPTS + 1):
+        logger.info(
+            "Playing multilingual language menu (attempt %d/%d)",
+            attempt,
+            SELECTION_ATTEMPTS,
+        )
+
+        for menu_language, message in get_menu_messages():
+            await _speak(writer, message, menu_language)
+
+        logger.info(
+            "Waiting for language selection: 1=Sinhala, 2=Tamil, 3=English"
+        )
+
+        while True:
+            try:
+                frame_type, payload = await asyncio.wait_for(
+                    _read_frame(reader),
+                    timeout=SELECTION_TIMEOUT_SECONDS,
+                )
+            except asyncio.TimeoutError:
+                logger.warning(
+                    "Language selection timed out (attempt %d/%d)",
+                    attempt,
+                    SELECTION_ATTEMPTS,
+                )
+                break
+
+            if frame_type == 0x00:
+                logger.info("Caller disconnected during language selection")
+                return None
+
+            if frame_type != 0x03:
+                # Ignore incoming audio while waiting for keypad selection.
+                continue
+
+            if len(payload) != 1:
+                logger.warning("Invalid DTMF payload length: %d", len(payload))
+                continue
+
+            digit = payload.decode("ascii", errors="ignore")
+            language = get_language_for_digit(digit)
+
+            logger.info("DTMF digit received: %r", digit)
+
+            if language is None:
+                logger.warning("Unsupported language selection: %r", digit)
+                break
+
+            await _speak(
+                writer,
+                get_confirmation_message(language),
+                language,
+            )
+
+            logger.info("Caller selected language: %s", language)
+            return language
+
+    await _speak(writer, get_default_message(), "en")
+    logger.warning("No valid language selected; using English")
+    return "en"
 
 
 async def _handle_client(reader, writer):
@@ -214,14 +288,12 @@ async def _handle_client(reader, writer):
             call_uuid, session_id
         )
 
-        # Initial greeting so caller hears the AI immediately.
-        await _speak(
-            writer,
-            "Hello, welcome to Methmi Mobile. How can I help you today?",
-            "en"
-        )
+        language = await _select_language(reader, writer)
 
-        logger.info("Initial greeting sent")
+        if language is None:
+            return
+
+        logger.info("IVR language selection completed: %s", language)
 
         while True:
             frame_type, payload = await _read_frame(reader)
@@ -231,7 +303,12 @@ async def _handle_client(reader, writer):
                 break
 
             if frame_type == 0x03:
-                logger.info("DTMF received")
+                digit = (
+                    payload.decode("ascii", errors="replace")
+                    if len(payload) == 1
+                    else "<invalid>"
+                )
+                logger.info("DTMF received during conversation: %s", digit)
                 continue
 
             if frame_type != 0x10 or not payload:
@@ -264,7 +341,7 @@ async def _handle_client(reader, writer):
                 silence_frames = 0
                 speech_started = False
 
-                await _process_utterance(audio, writer, session_id)
+                await _process_utterance(audio, writer, session_id, language)
 
             if len(speech_buffer) >= MAX_UTTERANCE_BYTES:
                 audio = bytes(speech_buffer)
@@ -272,7 +349,7 @@ async def _handle_client(reader, writer):
                 silence_frames = 0
                 speech_started = False
 
-                await _process_utterance(audio, writer, session_id)
+                await _process_utterance(audio, writer, session_id, language)
 
     except asyncio.IncompleteReadError:
         logger.info("AudioSocket connection closed")
