@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import logging
 import os
 import struct
@@ -106,15 +106,32 @@ async def _send_audio(writer, wav_bytes: bytes):
 
     logger.info("Sending AI speech: %d PCM bytes", len(pcm))
 
+    frame_interval = 0.020
+    loop = asyncio.get_running_loop()
+    next_frame_time = loop.time()
+
     for offset in range(0, len(pcm), FRAME_BYTES):
         chunk = pcm[offset:offset + FRAME_BYTES]
+        chunk = chunk.ljust(FRAME_BYTES, b"\x00")
+
         writer.write(_frame(0x10, chunk))
         await writer.drain()
 
-    # Short silence after speech
-    writer.write(_frame(0x10, bytes(FRAME_BYTES)))
-    await writer.drain()
+        next_frame_time += frame_interval
+        delay = next_frame_time - loop.time()
 
+        if delay > 0:
+            await asyncio.sleep(delay)
+
+    for _ in range(3):
+        writer.write(_frame(0x10, bytes(FRAME_BYTES)))
+        await writer.drain()
+
+        next_frame_time += frame_interval
+        delay = next_frame_time - loop.time()
+
+        if delay > 0:
+            await asyncio.sleep(delay)
 
 async def _speak(writer, text: str, language: str):
     speech = await asyncio.to_thread(generate_speech, text, language)
