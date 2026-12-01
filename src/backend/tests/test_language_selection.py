@@ -66,3 +66,30 @@ def test_error_messages_support_all_languages():
 
 def test_unknown_error_language_uses_english():
     assert get_error_message("unknown") == get_error_message("en")
+
+def test_sinhala_menu_contains_all_three_language_choices():
+    message = MENU_MESSAGES["si"]
+    assert "අංක 1" in message
+    assert "2 ஐ அழுத்தவும்" in message
+    assert "press 3" in message
+
+
+def test_tamil_menu_contains_all_three_language_choices():
+    message = MENU_MESSAGES["ta"]
+    assert "1 ஐ அழுத்தவும்" in message
+    assert "2 ஐ அழுத்தவும்" in message
+    assert "3 ஐ அழுத்தவும்" in message
+
+
+def test_english_menu_contains_all_three_language_choices():
+    message = MENU_MESSAGES["en"]
+    assert "press 1" in message.lower()
+    assert "press 2" in message.lower()
+    assert "press 3" in message.lower()
+
+
+def test_menu_messages_are_not_empty_or_question_mark_placeholders():
+    for language in LANGUAGE_ORDER:
+        message = MENU_MESSAGES[language]
+        assert len(message) > 20
+        assert "????" not in message

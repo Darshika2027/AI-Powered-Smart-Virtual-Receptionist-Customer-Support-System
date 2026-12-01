@@ -1,4 +1,4 @@
-import asyncio
+﻿import asyncio
 import logging
 import os
 import struct
@@ -176,7 +176,7 @@ async def _process_utterance(pcm: bytes, writer, session_id: str, language: str)
         add_message(session_id, "user", transcript)
         history = get_history(session_id)
 
-        answer = await generate_response(history)
+        answer = await generate_response(history, language=language)
 
         if not answer.strip():
             raise RuntimeError("Ollama returned an empty answer")
@@ -424,4 +424,5 @@ def get_audio_status():
         "active_connections": _connections,
         "last_error": _last_error,
     }
+
 
