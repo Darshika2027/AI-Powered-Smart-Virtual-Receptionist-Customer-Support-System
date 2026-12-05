@@ -1,4 +1,4 @@
-﻿from functools import lru_cache
+from functools import lru_cache
 from pathlib import Path
 from io import BytesIO
 import wave
@@ -9,7 +9,7 @@ BASE_DIR = Path(__file__).resolve().parents[4]
 MODEL_DIR = BASE_DIR / "models" / "piper"
 
 VOICE_MODELS = {
-    "en": "en_US-hfc_male-medium.onnx",
+    "en": "en_US-joe-medium.onnx",
     "si": "si_LK-ashoka-medium.onnx",
     "ta": "ta_IN-rasa_male-medium.onnx",
 }
