@@ -1,0 +1,25 @@
+VOXDESK PHASE 01 SETUP REPORT
+Generated: 12/09/2026 21:34:05
+Project: C:\Users\gowry\Desktop\AI Call
+
+
+Component           Status  Details
+---------           ------  -------
+Java                PASS    Java executable available
+Node.js             PASS    v26.13.0
+npm                 PASS    11.20.0
+WinGet              PASS    Available
+Git                 PASS    git version 2.56.0.windows.2
+Maven               WARNING Maven not found; Maven Wrapper will be used
+Angular CLI         WARNING Use npx Angular CLI
+Angular Project     PASS    Created successfully
+Spring Boot Project PASS    Project scaffold created
+PostgreSQL          WARNING Service found; psql is not in PATH
+Git Repository      PASS    Repository initialized or existing repository preserved
+Angular Build       PASS    Production build successful
+Spring Boot Build   PASS    Package build successful
+
+
+
+ANGULAR_PROJECT=True
+SPRING_BOOT_PROJECT=True
