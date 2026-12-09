@@ -1,0 +1,39 @@
+﻿Test Case,Status,Details
+Correct URL,PASS,http://localhost:4300/
+Page title exists,PASS,VoxdeskFrontend
+Page content visible,PASS,
+VoxDesk branding,PASS,
+Visible input fields,PASS,Count=3
+Visible buttons,PASS,Count=3
+Password field exists,PASS,
+Email input exists,PASS,
+Empty form has browser validation or visible errors,PASS,"{'invalidCount': 2, 'messages': []}"
+Desktop_1920x1080 viewport width,PASS,"{'documentHeight': 1080, 'documentWidth': 1920, 'height': 1080, 'width': 1920}"
+Desktop_1920x1080 no horizontal overflow,PASS,"{'documentHeight': 1080, 'documentWidth': 1920, 'height': 1080, 'width': 1920}"
+Laptop_1366x768 viewport width,PASS,"{'documentHeight': 768, 'documentWidth': 1366, 'height': 768, 'width': 1366}"
+Laptop_1366x768 no horizontal overflow,PASS,"{'documentHeight': 768, 'documentWidth': 1366, 'height': 768, 'width': 1366}"
+Test execution,FAIL,"InvalidSessionIdException: Message: invalid session id: session deleted as the browser has closed the connection
+from disconnected: not connected to DevTools
+  (Session info: chrome=159.0.8154.58); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#invalidsessionidexception
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	(No symbol) [0x7ff75cc008f5]
+	(No symbol) [0x7ff75cafd510]
+	(No symbol) [0x7ff75c9915bd]
+	(No symbol) [0x7ff75c986f0f]
+	(No symbol) [0x7ff75c997717]
+	(No symbol) [0x7ff75c9c0e36]
+	(No symbol) [0x7ff75c9c58af]
+	(No symbol) [0x7ff75c9aa87b]
+	(No symbol) [0x7ff75c9abbc3]
+	(No symbol) [0x7ff75d0d695f]
+	(No symbol) [0x7ff75d0f64f8]
+	(No symbol) [0x7ff75d0ea930]
+	(No symbol) [0x7ff75cd2a1ee]
+	(No symbol) [0x7ff75cb0da93]
+	(No symbol) [0x7ff75cb080c4]
+	(No symbol) [0x7ff75cb0824e]
+	(No symbol) [0x7ff75caf008c]
+	(No symbol) [0x7ffcd779dda7]
+	(No symbol) [0x7ffcd8ab9c5c]
+"
