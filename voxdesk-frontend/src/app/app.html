@@ -1,164 +1,92 @@
-<main class="login-page">
+﻿<main class="page">
+  <header class="header">
+    <a class="logo" href="/">
+      <span class="logo-mark">V</span>
+      VOX<span class="gold">DESK</span>
+    </a>
+    <span class="platform-label">AI COMMUNICATION PLATFORM</span>
+  </header>
 
-  <section class="brand-section">
-    <div class="brand-content">
+  <section class="layout">
+    <section class="intro">
+      <p class="eyebrow">INTELLIGENT CUSTOMER COMMUNICATION</p>
+      <h1>Every Call.<br>Every Customer.<br><span class="gold">Handled Smarter.</span></h1>
+      <p class="description">
+        Transform customer conversations with intelligent call management
+        and AI-powered virtual receptionist technology.
+      </p>
 
-      <div class="brand-logo">
-        <div class="logo-icon">V</div>
-        <span>Vox<span class="logo-highlight">Desk</span></span>
-      </div>
-
-      <div class="brand-message">
-        <span class="eyebrow">AI-POWERED CUSTOMER SUPPORT</span>
-
-        <h1>
-          Every Call.<br>
-          Every Customer.<br>
-          <span>Handled Smarter.</span>
-        </h1>
-
-        <p>
-          One intelligent platform to manage customer conversations,
-          streamline communication and deliver exceptional service.
-        </p>
-
-        <div class="feature-list">
-          <div class="feature-item">
-            <span class="feature-check">✓</span>
-            Intelligent Call Management
-          </div>
-
-          <div class="feature-item">
-            <span class="feature-check">✓</span>
-            Smart Customer Support
-          </div>
-
-          <div class="feature-item">
-            <span class="feature-check">✓</span>
-            Secure Staff Access
-          </div>
+      <div class="voice-card">
+        <div class="voice-heading">
+          <span>VOICE INTELLIGENCE</span>
+          <span class="gold">● SYSTEM READY</span>
         </div>
-      </div>
-
-      <div class="brand-footer">
-        <span class="status-dot"></span>
-        Intelligent Communication Platform
-      </div>
-
-    </div>
-  </section>
-
-  <section class="form-section">
-
-    <div class="login-container">
-
-      <div class="mobile-logo">
-        <div class="logo-icon">V</div>
-        <span>Vox<span class="logo-highlight">Desk</span></span>
-      </div>
-
-      <div class="login-heading">
-        <span class="welcome-label">WELCOME BACK</span>
-        <h2>Sign in to your account</h2>
-        <p>Enter your credentials to access your workspace.</p>
-      </div>
-
-      <form (ngSubmit)="onSubmit()" novalidate>
-
-        <div class="form-group">
-          <label for="email">Email Address</label>
-
-          <div class="input-wrapper">
-            <span class="input-icon" aria-hidden="true">✉</span>
-
-            <input
-              id="email"
-              type="email"
-              name="email"
-              [(ngModel)]="email"
-              placeholder="Enter your email address"
-              autocomplete="username"
-            />
-          </div>
-
-          @if (emailError) {
-            <span class="error-message">{{ emailError }}</span>
+        <div class="wave" aria-label="Decorative audio waveform">
+          @for (bar of [18,32,48,25,62,85,43,70,30,90,55,35,75,45,65,28,82,40,60,22,72,50]; track $index) {
+            <span [style.height.px]="bar"></span>
           }
         </div>
+        <p>✦ &nbsp; Smart conversations. Smarter experiences.</p>
+      </div>
 
-        <div class="form-group">
-          <label for="password">Password</label>
+      <div class="features">
+        <span>✦ Smart Call Handling</span>
+        <span>✦ AI Assistance</span>
+        <span>✦ Secure Access</span>
+      </div>
+    </section>
 
-          <div class="input-wrapper">
-            <span class="input-icon" aria-hidden="true">▣</span>
+    <section class="form-area">
+      <div class="login-card">
+        <div class="card-logo">V</div>
+        <p class="card-label">WELCOME TO VOXDESK</p>
+        <h2>Welcome <span class="gold">Back.</span></h2>
+        <p class="subtext">Sign in to access your workspace.</p>
 
-            <input
-              id="password"
-              [type]="showPassword ? 'text' : 'password'"
-              name="password"
-              [(ngModel)]="password"
+        <form (ngSubmit)="onSubmit()">
+          <label for="email">EMAIL ADDRESS</label>
+          <input id="email" type="email" name="email"
+            [(ngModel)]="email" placeholder="Enter your email"
+            autocomplete="username" required>
+
+          <label for="password">PASSWORD</label>
+          <div class="password-box">
+            <input id="password" [type]="showPassword ? 'text' : 'password'"
+              name="password" [(ngModel)]="password"
               placeholder="Enter your password"
-              autocomplete="current-password"
-            />
-
-            <button
-              type="button"
-              class="password-toggle"
-              (click)="togglePassword()"
-              [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
-            >
-              {{ showPassword ? 'Hide' : 'Show' }}
+              autocomplete="current-password" required minlength="8">
+            <button type="button" class="toggle"
+              (click)="togglePassword()">
+              {{ showPassword ? 'HIDE' : 'SHOW' }}
             </button>
           </div>
 
-          @if (passwordError) {
-            <span class="error-message">{{ passwordError }}</span>
-          }
-        </div>
-
-        <div class="form-options">
-          <label class="remember-option">
-            <input
-              type="checkbox"
-              name="rememberMe"
-              [(ngModel)]="rememberMe"
-            />
-            <span>Remember me</span>
-          </label>
-
-          <button
-            type="button"
-            class="forgot-button"
-            (click)="forgotPassword()"
-          >
-            Forgot password?
-          </button>
-        </div>
-
-        <button type="submit" class="login-button">
-          Sign In
-          <span class="button-arrow">→</span>
-        </button>
-
-        @if (loginMessage) {
-          <div class="success-message" role="status">
-            <span>✓</span>
-            {{ loginMessage }}
+          <div class="options">
+            <label class="remember">
+              <input type="checkbox" name="rememberMe" [(ngModel)]="rememberMe">
+              Remember me
+            </label>
+            <button type="button" class="forgot" (click)="forgotPassword()">
+              Forgot password?
+            </button>
           </div>
-        }
 
-      </form>
+          @if (errorMessage) {
+            <p class="message error" role="alert">{{ errorMessage }}</p>
+          }
+          @if (successMessage) {
+            <p class="message success" role="status">{{ successMessage }}</p>
+          }
 
-      <div class="security-note">
-        <span class="security-icon">✓</span>
-        Secure Staff Access
+          <button type="submit" class="submit">
+            SIGN IN <span>→</span>
+          </button>
+        </form>
+
+        <div class="secure">◆ &nbsp; SECURE STAFF ACCESS</div>
       </div>
 
-      <div class="login-bottom">
-        <span>© 2026 VoxDesk.</span>
-        <span>Intelligent Customer Communication.</span>
-      </div>
-
-    </div>
+      <p class="copyright">© 2026 VoxDesk. All rights reserved.</p>
+    </section>
   </section>
 </main>

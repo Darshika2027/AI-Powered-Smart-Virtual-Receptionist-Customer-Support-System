@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+﻿import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -10,53 +10,37 @@ import { FormsModule } from '@angular/forms';
 })
 export class App {
   title = 'VoxDesk';
-
   email = '';
   password = '';
   rememberMe = false;
   showPassword = false;
+  errorMessage = '';
+  successMessage = '';
 
-  emailError = '';
-  passwordError = '';
-  loginMessage = '';
+  onSubmit(): void {
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email.trim())) {
+      this.errorMessage = 'Please enter a valid email address.';
+      return;
+    }
+
+    if (this.password.length < 8) {
+      this.errorMessage = 'Password must contain at least 8 characters.';
+      return;
+    }
+
+    this.successMessage =
+      'Form validation successful. Backend authentication is not connected yet.';
+  }
 
   togglePassword(): void {
     this.showPassword = !this.showPassword;
   }
 
-  validateForm(): boolean {
-    this.emailError = '';
-    this.passwordError = '';
-    this.loginMessage = '';
-
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!this.email.trim()) {
-      this.emailError = 'Email address is required.';
-    } else if (!emailPattern.test(this.email.trim())) {
-      this.emailError = 'Please enter a valid email address.';
-    }
-
-    if (!this.password) {
-      this.passwordError = 'Password is required.';
-    } else if (this.password.length < 8) {
-      this.passwordError = 'Password must contain at least 8 characters.';
-    }
-
-    return !this.emailError && !this.passwordError;
-  }
-
-  onSubmit(): void {
-    if (!this.validateForm()) {
-      return;
-    }
-
-    this.loginMessage =
-      'Form validation successful. Authentication API integration is pending.';
-  }
-
   forgotPassword(): void {
-    this.loginMessage =
-      'Password recovery will be available after backend integration.';
+    this.errorMessage = '';
+    this.successMessage = 'Password recovery is not connected yet.';
   }
 }
