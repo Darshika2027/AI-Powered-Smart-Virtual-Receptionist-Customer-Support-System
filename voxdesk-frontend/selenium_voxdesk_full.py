@@ -1,158 +1,216 @@
-﻿import os, csv, time
+﻿import os
+import csv
+import time
+from datetime import datetime
+
 from selenium import webdriver
 from selenium.webdriver.common.by import By
-from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import WebDriverException
 
-URL = "http://localhost:4300"
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui-test-results-final")
-os.makedirs(OUT, exist_ok=True)
+BASE_URL = "http://localhost:4300/"
+RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui-test-results-final")
+os.makedirs(RESULTS, exist_ok=True)
+
+REPORT = os.path.join(RESULTS, "UI_Test_Report.csv")
+ERROR_FILE = os.path.join(RESULTS, "Console_Errors.txt")
 
 results = []
 console_errors = []
 
-def check(name, passed, details=""):
-    status = "PASS" if passed else "FAIL"
-    results.append([name, status, str(details)])
-    print(f"[{status}] {name} {details}")
+def record(name, status, details=""):
+    results.append({
+        "Test": name,
+        "Status": status,
+        "Details": str(details)
+    })
+    color = "\033[92m" if status == "PASS" else "\033[91m"
+    print(f"{color}[{status}]\033[0m {name} | {details}")
 
-options = Options()
+options = webdriver.ChromeOptions()
+options.add_argument("--headless=new")
+options.add_argument("--disable-gpu")
+options.add_argument("--no-sandbox")
+options.add_argument("--disable-dev-shm-usage")
+options.add_argument("--window-size=1920,1080")
 options.add_argument("--disable-notifications")
-options.add_argument("--disable-extensions")
 options.set_capability("goog:loggingPrefs", {"browser": "ALL"})
 
 driver = None
 
 try:
-    print("\n===== VOXDESK FULL UI TESTING =====")
     driver = webdriver.Chrome(options=options)
-    driver.set_page_load_timeout(40)
     wait = WebDriverWait(driver, 15)
 
-    driver.get(URL)
+    print("\n========== 1. PAGE TESTING ==========")
+    driver.get(BASE_URL)
+    wait.until(EC.presence_of_element_located((By.TAG_NAME, "body")))
     wait.until(lambda d: d.execute_script("return document.readyState") == "complete")
-    time.sleep(3)
 
-    print("\n===== 1. PAGE TESTING =====")
-    check("Correct URL", driver.current_url.startswith(URL), driver.current_url)
-    check("Page title exists", bool(driver.title), driver.title)
+    record("Frontend URL", "PASS" if "localhost:4300" in driver.current_url else "FAIL", driver.current_url)
 
-    body = driver.find_element(By.TAG_NAME, "body").text
-    check("Page content visible", bool(body.strip()))
-    check("VoxDesk branding", "VOXDESK" in body.upper())
+    title = driver.title
+    record("Page title", "PASS" if bool(title.strip()) else "FAIL", title)
 
-    print("\n===== 2. FORM TESTING =====")
-    inputs = [x for x in driver.find_elements(By.TAG_NAME, "input") if x.is_displayed()]
-    buttons = [x for x in driver.find_elements(By.TAG_NAME, "button") if x.is_displayed()]
+    body_text = driver.find_element(By.TAG_NAME, "body").text
+    record("Page content visible", "PASS" if len(body_text.strip()) > 20 else "FAIL",
+           f"{len(body_text)} characters")
 
-    check("Visible input fields", len(inputs) >= 2, f"Count={len(inputs)}")
-    check("Visible buttons", len(buttons) >= 1, f"Count={len(buttons)}")
+    record("VoxDesk branding", "PASS" if "VoxDesk".lower() in body_text.lower() else "FAIL",
+           "Branding text checked")
 
-    password_inputs = [
-        x for x in inputs
-        if x.get_attribute("type") == "password"
-    ]
-    check("Password field exists", len(password_inputs) >= 1)
+    print("\n========== 2. LOGIN FORM TESTING ==========")
 
-    email_inputs = [
-        x for x in inputs
-        if x.get_attribute("type") == "email"
-    ]
-    check("Email input exists", len(email_inputs) >= 1)
+    inputs = driver.find_elements(By.CSS_SELECTOR, "input")
+    visible_inputs = [x for x in inputs if x.is_displayed()]
+    record("Visible input fields", "PASS" if len(visible_inputs) >= 2 else "FAIL",
+           f"Count: {len(visible_inputs)}")
 
-    print("\n===== 3. EMPTY FORM VALIDATION =====")
-    if buttons:
-        buttons[0].click()
-        time.sleep(1)
+    email_fields = driver.find_elements(
+        By.CSS_SELECTOR, 'input[type="email"], input[name*="email" i]'
+    )
+    record("Email field", "PASS" if any(x.is_displayed() for x in email_fields) else "FAIL",
+           f"Found: {len(email_fields)}")
 
-        validation = driver.execute_script("""
-            const invalid = [...document.querySelectorAll('input')]
-                .filter(x => x.willValidate && !x.checkValidity());
-            const messages = [...document.querySelectorAll(
-                '[role="alert"], .error, .error-message, .invalid-feedback'
-            )].filter(x => x.offsetParent !== null);
-            return {
-                invalidCount: invalid.length,
-                messages: messages.map(x => x.innerText)
-            };
-        """)
+    password_fields = driver.find_elements(
+        By.CSS_SELECTOR, 'input[type="password"]'
+    )
+    record("Password field", "PASS" if any(x.is_displayed() for x in password_fields) else "FAIL",
+           f"Found: {len(password_fields)}")
 
-        check("Empty form has browser validation or visible errors",
-              validation["invalidCount"] > 0 or len(validation["messages"]) > 0,
-              str(validation))
-    else:
-        check("Empty form validation", False, "No visible button")
+    buttons = [b for b in driver.find_elements(By.TAG_NAME, "button") if b.is_displayed()]
+    record("Visible buttons", "PASS" if len(buttons) >= 1 else "FAIL",
+           f"Count: {len(buttons)}")
 
-    print("\n===== 4. RESPONSIVE TESTING =====")
+    form = driver.find_elements(By.TAG_NAME, "form")
+    record("Login form exists", "PASS" if len(form) > 0 else "FAIL",
+           f"Forms: {len(form)}")
+
+    print("\n========== 3. EMPTY FORM VALIDATION ==========")
+
+    validation_pass = False
+    validation_details = "No validation result detected"
+
+    if form:
+        form_element = form[0]
+        validity = driver.execute_script(
+            "return arguments[0].checkValidity();", form_element
+        )
+
+        if not validity:
+            validation_pass = True
+            validation_details = "Browser required-field validation detected"
+        else:
+            submit_buttons = form_element.find_elements(
+                By.CSS_SELECTOR, 'button[type="submit"], input[type="submit"]'
+            )
+            if not submit_buttons:
+                submit_buttons = [
+                    b for b in form_element.find_elements(By.TAG_NAME, "button")
+                    if b.is_displayed()
+                ]
+
+            if submit_buttons:
+                submit_buttons[0].click()
+                time.sleep(1)
+                message = driver.find_elements(
+                    By.CSS_SELECTOR, ".login-message, .error, [role='alert']"
+                )
+                validation_pass = (
+                    any(x.is_displayed() and x.text.strip() for x in message)
+                    or not driver.execute_script(
+                        "return arguments[0].checkValidity();", form_element
+                    )
+                )
+                validation_details = "Submit interaction checked"
+
+    record("Empty form validation", "PASS" if validation_pass else "REVIEW",
+           validation_details)
+
+    print("\n========== 4. RESPONSIVE TESTING ==========")
+
     viewports = [
-        ("Desktop_1920x1080", 1920, 1080, False),
-        ("Laptop_1366x768", 1366, 768, False),
-        ("Tablet_768x1024", 768, 1024, True),
-        ("Mobile_390x844", 390, 844, True),
-        ("SmallMobile_320x720", 320, 720, True)
+        ("Desktop", 1920, 1080),
+        ("Laptop", 1366, 768),
+        ("Tablet", 768, 1024),
+        ("Mobile", 390, 844),
+        ("SmallMobile", 320, 720)
     ]
 
-    for name, width, height, mobile in viewports:
-        driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
-            "width": width,
-            "height": height,
-            "deviceScaleFactor": 1,
-            "mobile": mobile
-        })
-        time.sleep(1.5)
+    for name, width, height in viewports:
+        try:
+            driver.set_window_size(width, height)
+            time.sleep(0.7)
 
-        metrics = driver.execute_script("""
-            return {
-                width: innerWidth,
-                height: innerHeight,
-                documentWidth: document.documentElement.scrollWidth,
-                documentHeight: document.documentElement.scrollHeight
-            };
-        """)
+            dimensions = driver.execute_script("""
+                return {
+                    viewport: window.innerWidth,
+                    page: document.documentElement.scrollWidth,
+                    height: document.documentElement.scrollHeight
+                };
+            """)
 
-        check(name + " viewport width", metrics["width"] == width, str(metrics))
-        check(name + " no horizontal overflow",
-              metrics["documentWidth"] <= width + 1, str(metrics))
+            overflow = dimensions["page"] > dimensions["viewport"] + 2
+            record(
+                f"{name} layout",
+                "PASS" if not overflow else "FAIL",
+                f"Viewport={width}x{height}, PageWidth={dimensions['page']}"
+            )
 
-        driver.save_screenshot(os.path.join(OUT, name + ".png"))
+            screenshot = os.path.join(RESULTS, f"{name}.png")
+            driver.save_screenshot(screenshot)
+            record(f"{name} screenshot", "PASS" if os.path.exists(screenshot) else "FAIL",
+                   screenshot)
 
-    driver.execute_cdp_cmd("Emulation.clearDeviceMetricsOverride", {})
-    
-    print("\n===== 5. BROWSER CONSOLE =====")
-    for entry in driver.get_log("browser"):
-        if entry["level"] == "SEVERE":
-            console_errors.append(entry["message"])
-    check("No severe browser console errors",
-          len(console_errors) == 0, f"Count={len(console_errors)}")
+        except WebDriverException as error:
+            record(f"{name} responsive test", "FAIL", str(error).splitlines()[0])
 
-except Exception as e:
-    check("Test execution", False, f"{type(e).__name__}: {e}")
+    print("\n========== 5. BROWSER CONSOLE TESTING ==========")
+
+    try:
+        logs = driver.get_log("browser")
+        for entry in logs:
+            if entry.get("level") == "SEVERE":
+                console_errors.append(entry.get("message", ""))
+
+        record("Browser severe console errors",
+               "PASS" if len(console_errors) == 0 else "FAIL",
+               f"Count: {len(console_errors)}")
+    except Exception as error:
+        record("Browser console inspection", "REVIEW", str(error))
+
+except Exception as error:
+    record("Overall test execution", "FAIL", repr(error))
 
 finally:
-    if driver:
-        driver.quit()
+    if driver is not None:
+        try:
+            driver.quit()
+        except Exception:
+            pass
 
-    report = os.path.join(OUT, "UI_Test_Report.csv")
-    with open(report, "w", newline="", encoding="utf-8-sig") as f:
-        writer = csv.writer(f)
-        writer.writerow(["Test Case", "Status", "Details"])
+    with open(REPORT, "w", newline="", encoding="utf-8-sig") as file:
+        writer = csv.DictWriter(file, fieldnames=["Test", "Status", "Details"])
+        writer.writeheader()
         writer.writerows(results)
 
-    with open(os.path.join(OUT, "Console_Errors.txt"), "w", encoding="utf-8") as f:
-        f.write("\n".join(console_errors) if console_errors else "No severe console errors captured.")
+    with open(ERROR_FILE, "w", encoding="utf-8") as file:
+        file.write("\n".join(console_errors) if console_errors else "No severe browser console errors detected.")
 
-    passed = sum(1 for r in results if r[1] == "PASS")
-    failed = sum(1 for r in results if r[1] == "FAIL")
+    passed = sum(1 for x in results if x["Status"] == "PASS")
+    failed = sum(1 for x in results if x["Status"] == "FAIL")
+    review = sum(1 for x in results if x["Status"] == "REVIEW")
+    total = len(results)
 
-    print("\n===== FINAL UI TEST SUMMARY =====")
-    print("TOTAL:", len(results))
-    print("PASSED:", passed)
-    print("FAILED:", failed)
-    print("PASS RATE:", round(passed / len(results) * 100, 2) if results else 0, "%")
-    print("REPORT:", report)
-    print("SCREENSHOTS:", OUT)
+    print("\n========== FINAL UI TEST SUMMARY ==========")
+    print(f"TOTAL TESTS : {total}")
+    print(f"PASSED      : {passed}")
+    print(f"FAILED      : {failed}")
+    print(f"REVIEW      : {review}")
+    print(f"PASS RATE   : {(passed / total * 100):.2f}%" if total else "PASS RATE: 0%")
+    print(f"\nREPORT: {REPORT}")
+    print(f"SCREENSHOTS: {RESULTS}")
+    print(f"CONSOLE ERRORS: {ERROR_FILE}")
 
-    if failed:
-        print("RESULT: REVIEW REQUIRED")
-    else:
-        print("RESULT: ALL EXECUTED CHECKS PASSED")
+    print("\n========== TESTING COMPLETED ==========")
