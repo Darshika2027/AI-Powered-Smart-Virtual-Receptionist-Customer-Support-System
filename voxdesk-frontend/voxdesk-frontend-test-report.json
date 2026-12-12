@@ -1,0 +1,137 @@
+[
+  {
+    "name": "Login page loads",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Email input visible",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Password input visible",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Sign In button visible",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Empty email validation",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Invalid email format validation",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Show password",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Hide password",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Forgot password information",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Wrong password API rejection",
+    "status": "PASS",
+    "details": "HTTP 403"
+  },
+  {
+    "name": "Wrong password error message",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Error message styling",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Submit button disabled while processing",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Submit button enabled after response",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Remember Me login successful",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Token saved in localStorage",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "User data saved in localStorage",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "No duplicate session token",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Session login successful",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Token saved in sessionStorage",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "No localStorage token when Remember Me is off",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Desktop 1920x1080",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Laptop 1366x768",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Tablet 768x1024",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Mobile 390x844",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "Small Mobile 320x720",
+    "status": "PASS",
+    "details": ""
+  },
+  {
+    "name": "No uncaught JavaScript errors",
+    "status": "PASS",
+    "details": ""
+  }
+]
