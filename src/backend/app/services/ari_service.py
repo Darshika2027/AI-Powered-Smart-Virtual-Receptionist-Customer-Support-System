@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import contextlib
 import json
 import logging
@@ -136,6 +136,7 @@ async def _listener():
             async with websockets.connect(
                 ws_url,
                 subprotocols=["ari"],
+                proxy=None,
                 ping_interval=20,
                 ping_timeout=20,
                 open_timeout=10,
