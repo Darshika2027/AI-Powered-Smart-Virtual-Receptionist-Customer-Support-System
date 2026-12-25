@@ -2,6 +2,7 @@
 import { inject } from '@angular/core';
 import { App as LoginComponent } from './login';
 import { DashboardComponent } from './dashboard';
+import { LiveCallsComponent } from './live-calls';
 
 const adminGuard: CanActivateFn = () => {
   const router = inject(Router);
@@ -12,7 +13,7 @@ const adminGuard: CanActivateFn = () => {
     || sessionStorage.getItem('voxdesk_user');
 
   if (!token || !rawUser) {
-    return router.parseUrl('/');
+    return router.parseUrl('/login');
   }
 
   try {
@@ -21,20 +22,29 @@ const adminGuard: CanActivateFn = () => {
       return true;
     }
   } catch {
-    // Invalid session data: deny access.
+    // Invalid session data.
   }
 
-  return router.parseUrl('/');
+  return router.parseUrl('/login');
 };
 
 export const routes: Routes = [
+  // Default page: Live Calls UI preview
+  { path: '', redirectTo: 'live-calls', pathMatch: 'full' },
+
+  // Login page remains available
+  { path: 'login', component: LoginComponent },
+
   { path: 'dashboard-preview', component: DashboardComponent },
 
-  { path: '', component: LoginComponent },
   {
     path: 'dashboard',
     component: DashboardComponent,
     canActivate: [adminGuard]
   },
-  { path: '**', redirectTo: '' }
+
+  // Live Calls frontend preview
+  { path: 'live-calls', component: LiveCallsComponent },
+
+  { path: '**', redirectTo: 'live-calls' }
 ];
