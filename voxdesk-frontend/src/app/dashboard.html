@@ -1,0 +1,277 @@
+<div class="dashboard-shell">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-symbol">♬</span>
+      <span>Vox<strong>Desk</strong></span>
+    </div>
+
+    <div class="nav-caption">MAIN MENU</div>
+
+    <button class="nav-item"
+      [class.active]="activeNav === 'Dashboard'"
+      (click)="selectNav('Dashboard')">
+      <span>⌂</span> Dashboard
+    </button>
+
+    <button class="nav-item"
+      [class.active]="activeNav === 'Live Calls'"
+      (click)="selectNav('Live Calls')">
+      <span>☎</span> Live Calls
+    </button>
+
+    <button class="nav-item"
+      [class.active]="activeNav === 'Call Records'"
+      (click)="selectNav('Call Records')">
+      <span>☷</span> Call Records
+    </button>
+
+    <button class="nav-item"
+      [class.active]="activeNav === 'Employees'"
+      (click)="selectNav('Employees')">
+      <span>♙</span> Employees
+    </button>
+
+    <button class="nav-item"
+      [class.active]="activeNav === 'Products & Services'"
+      (click)="selectNav('Products & Services')">
+      <span>⬡</span> Products & Services
+    </button>
+
+    <button class="nav-item"
+      [class.active]="activeNav === 'FAQs'"
+      (click)="selectNav('FAQs')">
+      <span>ⓘ</span> FAQs
+    </button>
+
+    <div class="nav-caption management">MANAGEMENT</div>
+
+    <button class="nav-item"
+      [class.active]="activeNav === 'AI Settings'"
+      (click)="selectNav('AI Settings')">
+      <span>⚙</span> AI Settings
+    </button>
+
+    <button class="nav-item"
+      [class.active]="activeNav === 'Reports'"
+      (click)="selectNav('Reports')">
+      <span>▥</span> Reports
+    </button>
+
+    <button class="nav-item"
+      [class.active]="activeNav === 'Business Details'"
+      (click)="selectNav('Business Details')">
+      <span>▤</span> Business Details
+    </button>
+
+    <button class="nav-item"
+      [class.active]="activeNav === 'Users & Roles'"
+      (click)="selectNav('Users & Roles')">
+      <span>♙</span> Users & Roles
+    </button>
+
+    <div class="sidebar-bottom">
+      <button class="nav-item"
+        [class.active]="activeNav === 'Settings'"
+        (click)="selectNav('Settings')">
+        <span>⚙</span> Settings
+      </button>
+
+      <button class="nav-item logout-link" (click)="logout()">
+        <span>↪</span> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <main class="dashboard-main">
+
+    <header class="topbar">
+      <div class="menu-icon">☰</div>
+
+      <div class="topbar-right">
+        <span class="notification">♟</span>
+
+        <div class="profile">
+          <div class="avatar">A</div>
+          <span>{{ administrator }}</span>
+          <span class="profile-arrow">⌄</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="page-heading">
+      <div>
+        <h1>Dashboard</h1>
+        <p>Overview of calls and system performance</p>
+      </div>
+
+      <select class="period-select" [(ngModel)]="period">
+        <option>Last 7 Days</option>
+        <option>Last 30 Days</option>
+        <option>Last 90 Days</option>
+      </select>
+    </section>
+
+    <div class="demo-notice">
+      <span>●</span> Dashboard preview — sample data
+    </div>
+
+    <section class="stats-grid">
+
+      <article class="stat-card">
+        <div class="stat-icon">☎</div>
+        <div class="stat-info">
+          <span>Total Calls</span>
+          <strong>324</strong>
+        </div>
+        <div class="stat-change positive">↑ +18%</div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon">▣</div>
+        <div class="stat-info">
+          <span>AI-Handled Calls</span>
+          <strong>251</strong>
+        </div>
+        <div class="stat-change positive">↑ +22%</div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon">⇄</div>
+        <div class="stat-info">
+          <span>Transferred Calls</span>
+          <strong>56</strong>
+        </div>
+        <div class="stat-change positive">↑ +12%</div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon missed-icon">☎</div>
+        <div class="stat-info">
+          <span>Missed Calls</span>
+          <strong>17</strong>
+        </div>
+        <div class="stat-change negative">↓ -6%</div>
+      </article>
+
+    </section>
+
+    <section class="dashboard-grid">
+
+      <article class="panel chart-panel">
+        <div class="panel-heading">
+          <h2>Call Volume</h2>
+          <span class="panel-subtitle">Weekly overview</span>
+        </div>
+
+        <div class="chart-area">
+          <div class="y-labels">
+            <span>100</span>
+            <span>80</span>
+            <span>60</span>
+            <span>40</span>
+            <span>20</span>
+            <span>0</span>
+          </div>
+
+          <div class="chart-content">
+            <svg viewBox="0 0 500 230" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#e9bd43" stop-opacity=".42"/>
+                  <stop offset="100%" stop-color="#e9bd43" stop-opacity=".01"/>
+                </linearGradient>
+              </defs>
+
+              <g class="chart-grid">
+                <line x1="0" y1="15" x2="500" y2="15"/>
+                <line x1="0" y1="55" x2="500" y2="55"/>
+                <line x1="0" y1="95" x2="500" y2="95"/>
+                <line x1="0" y1="135" x2="500" y2="135"/>
+                <line x1="0" y1="175" x2="500" y2="175"/>
+                <line x1="0" y1="215" x2="500" y2="215"/>
+              </g>
+
+              <path
+                d="M10 165 Q45 145 75 125 T145 110 T215 125 T285 75 T355 90 T425 35 T490 25 L490 215 L10 215 Z"
+                fill="url(#chartFill)"/>
+
+              <path
+                d="M10 165 Q45 145 75 125 T145 110 T215 125 T285 75 T355 90 T425 35 T490 25"
+                class="chart-line"/>
+
+              <g class="chart-points">
+                <circle cx="10" cy="165" r="4"/>
+                <circle cx="145" cy="110" r="4"/>
+                <circle cx="215" cy="125" r="4"/>
+                <circle cx="285" cy="75" r="4"/>
+                <circle cx="355" cy="90" r="4"/>
+                <circle cx="425" cy="35" r="4"/>
+                <circle cx="490" cy="25" r="4"/>
+              </g>
+            </svg>
+
+            <div class="x-labels">
+              <span>Mon</span><span>Tue</span><span>Wed</span>
+              <span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel recent-panel">
+        <div class="panel-heading">
+          <h2>Recent Calls</h2>
+          <button class="view-all" (click)="selectNav('Call Records')">
+            View All →
+          </button>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Caller</th>
+                <th>Type</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>10:42 AM</td>
+                <td>+94 77 123 4567</td>
+                <td><span class="type-icon">▣</span> AI</td>
+                <td><span class="status answered">Answered</span></td>
+              </tr>
+              <tr>
+                <td>10:15 AM</td>
+                <td>+94 71 987 6543</td>
+                <td><span class="type-icon">⇄</span> Transfer</td>
+                <td><span class="status connected">Connected</span></td>
+              </tr>
+              <tr>
+                <td>09:50 AM</td>
+                <td>+94 76 555 2211</td>
+                <td><span class="type-icon">▣</span> AI</td>
+                <td><span class="status answered">Answered</span></td>
+              </tr>
+              <tr>
+                <td>09:27 AM</td>
+                <td>+94 77 888 3344</td>
+                <td><span class="type-icon">⇄</span> Transfer</td>
+                <td><span class="status connected">Connected</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+    </section>
+
+    <footer class="dashboard-footer">
+      VoxDesk · AI-Powered Smart Virtual Receptionist
+    </footer>
+
+  </main>
+</div>

@@ -1,0 +1,232 @@
+﻿<div class="live-page">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon">◉</span>
+      <span>Vox<span>Desk</span></span>
+    </div>
+
+    <nav class="side-nav">
+      <a routerLink="/dashboard-preview"><span>⌂</span>Dashboard</a>
+      <a routerLink="/live-calls" class="active"><span>☎</span>Live Calls</a>
+      <a><span>☷</span>Call Records</a>
+      <a><span>♙</span>Employees</a>
+      <a><span>▣</span>Products &amp; Services</a>
+      <a><span>ⓘ</span>FAQs</a>
+      <a><span>⚙</span>AI Settings</a>
+      <a><span>▥</span>Reports</a>
+      <a><span>⌂</span>Business Details</a>
+      <a><span>♙</span>Users &amp; Roles</a>
+      <a><span>⚙</span>Settings</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="online-dot"></span>
+      System Online
+    </div>
+  </aside>
+
+  <main class="main-area">
+
+    <header class="topbar">
+      <button class="menu-button" aria-label="Menu">☰</button>
+
+      <div class="topbar-right">
+        <button class="notification" aria-label="Notifications">♧
+          <span></span>
+        </button>
+
+        <div class="profile">
+          <div class="avatar-small">A</div>
+          <span>Administrator</span>
+          <span class="chevron">⌄</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="content">
+
+      <div class="page-heading">
+        <div>
+          <h1>Live Calls</h1>
+          <p>Real-time call monitoring and handling</p>
+        </div>
+
+        <div class="monitor-status">
+          <span class="online-dot"></span>
+          LIVE MONITORING
+        </div>
+      </div>
+
+      <div class="live-layout">
+
+        <!-- ACTIVE CALL -->
+        <section class="call-card">
+
+          <div class="call-status" *ngIf="!callEnded">
+            <span class="online-dot"></span>
+            {{ isOnHold ? 'On Hold' : 'In Call' }}
+          </div>
+
+          <div class="call-status ended" *ngIf="callEnded">
+            Call Ended
+          </div>
+
+          <div class="caller-info">
+            <div class="caller-avatar">♟</div>
+
+            <div class="caller-details">
+              <h2>+94 77 123 4567</h2>
+              <p>Colombo, Sri Lanka</p>
+            </div>
+
+            <div class="call-timer">00:02:36</div>
+          </div>
+
+          <div class="waveform" [class.paused]="isOnHold || callEnded">
+            <span *ngFor="let h of [12,20,10,26,16,34,20,42,25,55,32,72,42,90,50,65,34,80,48,100,56,75,40,60,30,45,22,36,18,28,12,20,10,25,15,12,8]"></span>
+          </div>
+
+          <div class="call-controls">
+
+            <button class="control-button" [class.selected]="isMuted"
+              (click)="toggleMute()" [disabled]="callEnded">
+              <span class="control-icon">♩</span>
+              <span>{{ isMuted ? 'Unmute' : 'Mute' }}</span>
+            </button>
+
+            <button class="control-button" [class.selected]="isOnHold"
+              (click)="toggleHold()" [disabled]="callEnded">
+              <span class="control-icon">{{ isOnHold ? '▶' : 'Ⅱ' }}</span>
+              <span>{{ isOnHold ? 'Resume' : 'Hold' }}</span>
+            </button>
+
+            <button class="control-button transfer-control"
+              (click)="toggleTransfer()" [disabled]="callEnded">
+              <span class="control-icon">⇄</span>
+              <span>Transfer</span>
+            </button>
+
+            <button class="control-button end-control"
+              (click)="endCall()" [disabled]="callEnded">
+              <span class="control-icon">☎</span>
+              <span>End Call</span>
+            </button>
+
+          </div>
+        </section>
+
+        <!-- TRANSCRIPT -->
+        <section class="transcript-panel">
+
+          <div class="tabs">
+            <button [class.active]="activeTab === 'transcript'"
+              (click)="setTab('transcript')">
+              AI Transcript
+            </button>
+
+            <button [class.active]="activeTab === 'details'"
+              (click)="setTab('details')">
+              Call Details
+            </button>
+          </div>
+
+          <div class="transcript-content" *ngIf="activeTab === 'transcript'">
+
+            <div class="message ai-message">
+              <div class="message-avatar ai-avatar">◉</div>
+              <div class="message-body">
+                <div class="message-heading">AI <span>(00:00)</span></div>
+                <p>Hello! Thank you for calling our store. How can I help you today?</p>
+              </div>
+            </div>
+
+            <div class="message caller-message">
+              <div class="message-avatar caller-message-avatar">♟</div>
+              <div class="message-body">
+                <div class="message-heading">Caller <span>(00:12)</span></div>
+                <p>Do you have the latest smartphone in stock, and what is the price?</p>
+              </div>
+            </div>
+
+            <div class="message ai-message">
+              <div class="message-avatar ai-avatar">◉</div>
+              <div class="message-body">
+                <div class="message-heading">AI <span>(00:24)</span></div>
+                <p>Yes, we have it in stock. The price is LKR 145,000. Would you like to speak with a sales representative?</p>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="details-content" *ngIf="activeTab === 'details'">
+            <div class="detail-row">
+              <span>Caller Number</span>
+              <strong>+94 77 123 4567</strong>
+            </div>
+            <div class="detail-row">
+              <span>Location</span>
+              <strong>Colombo, Sri Lanka</strong>
+            </div>
+            <div class="detail-row">
+              <span>Call Status</span>
+              <strong class="green-text">{{ callEnded ? 'Ended' : 'Active' }}</strong>
+            </div>
+            <div class="detail-row">
+              <span>Call Duration</span>
+              <strong>00:02:36</strong>
+            </div>
+            <div class="detail-row">
+              <span>Call Type</span>
+              <strong>Incoming</strong>
+            </div>
+            <div class="detail-row">
+              <span>Handled By</span>
+              <strong>AI Assistant</strong>
+            </div>
+          </div>
+
+          <div class="action-area">
+
+            <div class="transfer-wrapper">
+              <button class="transfer-btn" (click)="toggleTransfer()">
+                ♟
+                <span>Transfer to Employee</span>
+                <span>⌄</span>
+              </button>
+
+              <div class="employee-dropdown" *ngIf="isTransferOpen">
+                <button *ngFor="let employee of employees"
+                  (click)="selectEmployee(employee)">
+                  {{ employee }}
+                </button>
+              </div>
+            </div>
+
+            <button class="note-btn" (click)="toggleNote()">
+              ▤ <span>Add Note</span>
+            </button>
+          </div>
+
+          <div class="note-editor" *ngIf="isNoteOpen">
+            <textarea #noteInput
+              placeholder="Enter call note..."
+              (input)="noteText = noteInput.value"></textarea>
+            <button (click)="saveNote()">Save Note</button>
+          </div>
+
+          <div class="selected-employee" *ngIf="selectedEmployee !== 'Select employee'">
+            Selected employee: {{ selectedEmployee }}
+          </div>
+
+        </section>
+      </div>
+
+      <footer class="page-footer">
+        <span>VoxDesk AI Receptionist</span>
+        <span>Live Call Monitoring</span>
+      </footer>
+
+    </section>
+  </main>
+</div>
