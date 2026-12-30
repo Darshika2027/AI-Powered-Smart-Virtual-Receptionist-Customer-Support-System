@@ -32,3 +32,5 @@ faster-whisper
 python-multipart
 
 piper-tts
+
+av==18.1.0

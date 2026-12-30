@@ -41,6 +41,11 @@ Thumbs.db
 
 models/
 outputs/
+
+# Angular and Java build outputs
 .angular/
 *.jar
 *.class
+
+# Local test credentials
+LOCAL-TEST-CREDENTIALS.txt
