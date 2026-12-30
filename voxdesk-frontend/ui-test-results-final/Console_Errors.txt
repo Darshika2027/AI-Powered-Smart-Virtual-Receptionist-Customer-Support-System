@@ -1,1 +1,1 @@
-No severe console errors captured.
+No severe browser console errors detected.

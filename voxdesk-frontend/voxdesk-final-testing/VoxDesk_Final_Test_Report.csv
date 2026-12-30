@@ -1,0 +1,34 @@
+﻿Test,Status,Details
+Page URL,PASS,http://localhost:4300/
+Page title,PASS,VoxdeskFrontend
+Page content,PASS,412 characters
+VoxDesk branding,PASS,Branding checked
+Login form exists,PASS,Forms: 1
+Email input visible,PASS,Found: 1
+Password input visible,PASS,Found: 1
+Buttons visible,PASS,Count: 3
+Empty form required validation,PASS,Empty fields should not be valid
+Invalid email format validation,PASS,Invalid email should be rejected
+Password required attribute,PASS,required=true
+Password visibility toggle,PASS,password -> text
+Password visibility restore,PASS,Restored: password
+Remember Me checkbox interaction,PASS,"Initial=False, After click=True"
+Remember Me checkbox restore,PASS,Restored=False
+Forgot password control visible,PASS,Control checked; not clicked to avoid sending a reset email
+Submit button exists,PASS,Submit controls: 1
+Desktop viewport,PASS,"Expected=1920, Actual=1920"
+Desktop no horizontal overflow,PASS,"Page=1920, Client=1920"
+Desktop screenshot,PASS,C:\Users\gowry\Desktop\AI Call\voxdesk-frontend\voxdesk-final-testing\Desktop_Final.png
+Laptop viewport,PASS,"Expected=1366, Actual=1366"
+Laptop no horizontal overflow,PASS,"Page=1366, Client=1366"
+Laptop screenshot,PASS,C:\Users\gowry\Desktop\AI Call\voxdesk-frontend\voxdesk-final-testing\Laptop_Final.png
+Tablet viewport,PASS,"Expected=768, Actual=768"
+Tablet no horizontal overflow,PASS,"Page=768, Client=768"
+Tablet screenshot,PASS,C:\Users\gowry\Desktop\AI Call\voxdesk-frontend\voxdesk-final-testing\Tablet_Final.png
+Mobile viewport,PASS,"Expected=390, Actual=390"
+Mobile no horizontal overflow,PASS,"Page=390, Client=390"
+Mobile screenshot,PASS,C:\Users\gowry\Desktop\AI Call\voxdesk-frontend\voxdesk-final-testing\Mobile_Final.png
+SmallMobile viewport,PASS,"Expected=320, Actual=320"
+SmallMobile no horizontal overflow,PASS,"Page=320, Client=320"
+SmallMobile screenshot,PASS,C:\Users\gowry\Desktop\AI Call\voxdesk-frontend\voxdesk-final-testing\SmallMobile_Final.png
+Browser severe console errors,PASS,Count: 0

@@ -1,0 +1,330 @@
+﻿:host {
+  display: block;
+  min-height: 100vh;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+
+.page {
+  min-height: 100vh;
+  padding: 0 7%;
+  color: #f5f2e9;
+  background: #0b0b0b;
+}
+.gold { color: #d4af37; }
+
+.header {
+  height: 82px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(212,175,55,.2);
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-decoration: none;
+}
+.logo-mark, .card-logo {
+  display: grid;
+  place-items: center;
+  color: #111;
+  background: linear-gradient(135deg,#f5d76e,#b88c20);
+  font-weight: 900;
+  border-radius: 10px;
+}
+.logo-mark { width: 38px; height: 38px; }
+.platform-label {
+  color: #bba45e;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+}
+.layout {
+  max-width: 1220px;
+  min-height: calc(100vh - 83px);
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  align-items: center;
+  gap: 75px;
+  padding: 48px 0;
+}
+.intro { max-width: 600px; }
+.eyebrow {
+  color: #d4af37;
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 800;
+}
+h1 {
+  margin: 22px 0;
+  font-size: clamp(40px,5vw,66px);
+  line-height: 1.12;
+  letter-spacing: -2px;
+}
+.description {
+  max-width: 450px;
+  color: #aaa69a;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.voice-card {
+  max-width: 465px;
+  margin-top: 30px;
+  padding: 20px;
+  border: 1px solid rgba(212,175,55,.3);
+  border-radius: 16px;
+  background: linear-gradient(140deg,#1d1b14,#111);
+}
+.voice-heading {
+  display: flex;
+  justify-content: space-between;
+  color: #c7b16e;
+  font-size: 9px;
+  letter-spacing: 1px;
+  font-weight: 800;
+}
+.wave {
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.wave span {
+  width: 4px;
+  border-radius: 5px;
+  background: linear-gradient(#f5d76e,#98721b);
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+.wave span:nth-child(3n) { animation-delay: .3s; }
+.wave span:nth-child(4n) { animation-delay: .6s; }
+@keyframes pulse {
+  from { transform: scaleY(.45); }
+  to { transform: scaleY(1); }
+}
+.voice-card p { color: #c4b47e; font-size: 11px; }
+.features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 22px;
+  color: #c3ad6d;
+  font-size: 10px;
+}
+.form-area { width: 100%; max-width: 440px; justify-self: end; }
+.login-card {
+  padding: 38px;
+  border: 1px solid rgba(212,175,55,.38);
+  border-radius: 20px;
+  background: linear-gradient(145deg,#1c1c1c,#111);
+  box-shadow: 0 25px 75px rgba(0,0,0,.4);
+}
+.card-logo { width: 48px; height: 48px; margin: 0 auto 17px; font-size: 21px; }
+.card-label {
+  text-align: center;
+  color: #c2a54c;
+  font-size: 9px;
+  letter-spacing: 2px;
+  font-weight: 800;
+}
+h2 { text-align: center; color: #fff; font-size: 32px; margin: 12px 0 7px; }
+.subtext { text-align: center; color: #99958b; font-size: 12px; margin-bottom: 30px; }
+form > label {
+  display: block;
+  color: #d9c98f;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin: 20px 0 9px;
+}
+input:not([type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+  height: 49px;
+  padding: 0 14px;
+  color: #fff;
+  background: #0d0d0d;
+  border: 1px solid #403b2e;
+  border-radius: 9px;
+  outline: none;
+  font-size: 12px;
+}
+input:focus { border-color: #d4af37; box-shadow: 0 0 0 3px rgba(212,175,55,.09); }
+input::placeholder { color: #77736a; }
+.password-box { position: relative; }
+.password-box input { padding-right: 65px; }
+.toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: none;
+  color: #d4af37;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 19px 0 23px;
+}
+.remember { color: #aaa69b; font-size: 10px; display: flex; align-items: center; gap: 7px; }
+.remember input { accent-color: #d4af37; }
+.forgot {
+  border: 0;
+  background: none;
+  color: #d4af37;
+  font-size: 10px;
+  cursor: pointer;
+}
+.submit {
+  width: 100%;
+  height: 51px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  border: 0;
+  border-radius: 9px;
+  color: #111;
+  background: linear-gradient(110deg,#b88c20,#f5d76e,#d4af37);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+.submit:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(212,175,55,.2); }
+.submit span { font-size: 18px; }
+.message { padding: 11px; border-radius: 8px; font-size: 11px; line-height: 1.5; }
+.error { color: #e5c98a; background: #292114; border: 1px solid #735d2a; }
+.success { color: #f0d98d; background: #292414; border: 1px solid #79652e; }
+.secure {
+  margin-top: 25px;
+  text-align: center;
+  color: #a38b4a;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+.copyright { color: #77736a; text-align: center; font-size: 10px; margin-top: 20px; }
+
+@media(max-width: 900px) {
+  .layout { gap: 35px; }
+  .login-card { padding: 28px; }
+}
+@media(max-width: 700px) {
+  .page { padding: 0 20px; }
+  .header { height: 70px; }
+  .platform-label { font-size: 8px; }
+  .layout { grid-template-columns: 1fr; gap: 30px; padding: 35px 0; }
+  .intro { max-width: none; }
+  h1 { font-size: clamp(38px,9vw,52px); }
+  .description { font-size: 12px; }
+  .voice-card { margin-top: 22px; }
+  .form-area { max-width: 500px; justify-self: center; }
+  .login-card { padding: 27px 22px; }
+}
+@media(max-width: 380px) {
+  .page { padding: 0 14px; }
+  .logo { font-size: 17px; }
+  .platform-label { font-size: 7px; letter-spacing: .7px; }
+  .login-card { padding: 23px 17px; }
+  .options { align-items: flex-start; }
+  .remember, .forgot { font-size: 9px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ==========================================
+   VOXDESK - AI VOICE WAVE BACKGROUND
+   ========================================== */
+
+.page {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+.header,
+.layout {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 700px) {
+}
+
+@media (prefers-reduced-motion: reduce) {
+}
+
+
+
+/* VOXDESK - NO UNNECESSARY PAGE SCROLL */
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.page {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+@media (min-width: 701px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .page {
+    height: 100vh;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .layout {
+    min-height: calc(100vh - 83px);
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+}
+
+/* VOXDESK - FINAL DESKTOP NO-SCROLL FIX */
+@media (min-width: 701px) {
+  .page {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden !important;
+  }
+
+  .layout {
+    height: calc(100dvh - 82px);
+    min-height: 0;
+    padding-top: 20px;
+    padding-bottom: 20px;
+    overflow: hidden;
+  }
+}
+@media(max-width:700px){}
+

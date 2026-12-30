@@ -1,0 +1,92 @@
+﻿<main class="page">
+  <header class="header">
+    <a class="logo" href="/">
+      <span class="logo-mark">V</span>
+      VOX<span class="gold">DESK</span>
+    </a>
+    <span class="platform-label">AI COMMUNICATION PLATFORM</span>
+  </header>
+
+  <section class="layout">
+    <section class="intro">
+      <p class="eyebrow">INTELLIGENT CUSTOMER COMMUNICATION</p>
+      <h1>Every Call.<br>Every Customer.<br><span class="gold">Handled Smarter.</span></h1>
+      <p class="description">
+        Transform customer conversations with intelligent call management
+        and AI-powered virtual receptionist technology.
+      </p>
+
+      <div class="voice-card">
+        <div class="voice-heading">
+          <span>VOICE INTELLIGENCE</span>
+          <span class="gold">● SYSTEM READY</span>
+        </div>
+        <div class="wave" aria-label="Decorative audio waveform">
+          @for (bar of [18,32,48,25,62,85,43,70,30,90,55,35,75,45,65,28,82,40,60,22,72,50]; track $index) {
+            <span [style.height.px]="bar"></span>
+          }
+        </div>
+        <p>✦ &nbsp; Smart conversations. Smarter experiences.</p>
+      </div>
+
+      <div class="features">
+        <span>✦ Smart Call Handling</span>
+        <span>✦ AI Assistance</span>
+        <span>✦ Secure Access</span>
+      </div>
+    </section>
+
+    <section class="form-area">
+      <div class="login-card">
+        <div class="card-logo">V</div>
+        <p class="card-label">WELCOME TO VOXDESK</p>
+        <h2>Welcome <span class="gold">Back.</span></h2>
+        <p class="subtext">Sign in to access your workspace.</p>
+
+        <form (ngSubmit)="onSubmit()">
+          <label for="email">EMAIL ADDRESS</label>
+          <input id="email" type="email" name="email"
+            [(ngModel)]="email" placeholder="Enter your email"
+            autocomplete="username" required>
+
+          <label for="password">PASSWORD</label>
+          <div class="password-box">
+            <input id="password" [type]="showPassword ? 'text' : 'password'"
+              name="password" [(ngModel)]="password"
+              placeholder="Enter your password"
+              autocomplete="current-password" required minlength="8">
+            <button type="button" class="toggle"
+              (click)="togglePassword()">
+              {{ showPassword ? 'HIDE' : 'SHOW' }}
+            </button>
+          </div>
+
+          <div class="options">
+            <label class="remember">
+              <input type="checkbox" name="rememberMe" [(ngModel)]="rememberMe">
+              Remember me
+            </label>
+            <button type="button" class="forgot" (click)="forgotPassword()">
+              Forgot password?
+            </button>
+          </div>
+
+          @if (errorMessage) {
+            <p class="message error" role="alert">{{ errorMessage }}</p>
+          }
+          @if (successMessage) {
+            <p class="message success" role="status">{{ successMessage }}</p>
+          }
+
+          <button type="submit" class="submit">
+            SIGN IN <span>→</span>
+          </button>
+        </form>
+
+        <div class="secure">◆ &nbsp; SECURE STAFF ACCESS</div>
+      </div>
+
+      <p class="copyright">© 2026 VoxDesk. All rights reserved.</p>
+    </section>
+  </section>
+</main>

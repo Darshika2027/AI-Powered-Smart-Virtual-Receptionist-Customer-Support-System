@@ -1,0 +1,6 @@
+﻿Test,RequestedWidth,ActualViewportWidth,ViewportHeight,DocumentWidth,NoHorizontalOverflow,Status,Error
+Desktop_1920x1080,1920,1902,928,1902,True,PASS,
+Laptop_1366x768,1366,1348,616,1348,True,PASS,
+Tablet_768x1024,768,750,872,750,True,PASS,
+Mobile_390x844,390,504,692,489,True,PASS,
+SmallMobile_320x720,320,504,568,489,True,PASS,

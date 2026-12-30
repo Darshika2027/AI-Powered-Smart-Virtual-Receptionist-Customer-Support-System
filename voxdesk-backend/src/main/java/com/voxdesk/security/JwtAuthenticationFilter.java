@@ -30,6 +30,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getServletPath();
+
+        return "/api/auth/login".equals(path)
+            || "/api/auth/forgot-password".equals(path)
+            || "OPTIONS".equalsIgnoreCase(request.getMethod());
+    }
+
+    @Override
     protected void doFilterInternal(
         HttpServletRequest request,
         HttpServletResponse response,
@@ -55,6 +64,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                         "ROLE_" + staff.getRole()
                                     ))
                                 );
+
                             SecurityContextHolder.getContext()
                                 .setAuthentication(authentication);
                         }

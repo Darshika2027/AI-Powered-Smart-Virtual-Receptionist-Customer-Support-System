@@ -1,0 +1,59 @@
+import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [FormsModule],
+  templateUrl: './app.html',
+  styleUrl: './app.scss'
+})
+export class App {
+  email = '';
+  password = '';
+  rememberMe = false;
+  showPassword = false;
+  message = '';
+  messageType: 'error' | 'info' = 'info';
+  isSubmitting = false;
+
+  onSubmit(): void {
+    this.message = '';
+
+    if (!this.email.trim() || !this.password) {
+      this.showMessage('Please enter your email address and password.', 'error');
+      return;
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(this.email.trim())) {
+      this.showMessage('Please enter a valid email address.', 'error');
+      return;
+    }
+
+    /*
+      FRONTEND ONLY:
+      Connect your real Spring Boot login endpoint here.
+      Do not display a successful login until the backend confirms it.
+      Expected integration point:
+        POST http://localhost:8080/api/auth/login
+      Confirm the exact endpoint and request/response fields in your backend.
+    */
+    this.showMessage(
+      'The login screen is ready. Connect this form to your Spring Boot authentication API.',
+      'info'
+    );
+  }
+
+  onForgotPassword(): void {
+    this.showMessage(
+      'Password recovery needs to be connected to your backend or email service.',
+      'info'
+    );
+  }
+
+  private showMessage(message: string, type: 'error' | 'info'): void {
+    this.message = message;
+    this.messageType = type;
+  }
+}

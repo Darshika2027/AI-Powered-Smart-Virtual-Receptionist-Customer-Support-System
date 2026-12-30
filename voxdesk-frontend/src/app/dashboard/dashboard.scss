@@ -1,0 +1,68 @@
+﻿:host {
+  display: block;
+  min-height: 100vh;
+  background: #050816;
+  color: #f8fafc;
+  font-family: Inter, "Segoe UI", sans-serif;
+}
+
+.dashboard { min-height: 100vh; }
+
+.topbar {
+  min-height: 76px;
+  padding: 0 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+
+.brand { font-size: 25px; color: #f8fafc; }
+.brand strong { color: #d8b66a; }
+
+.user-area { display: flex; align-items: center; gap: 16px; }
+.role {
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(216,182,106,.14);
+  color: #e5c77f;
+  font-size: 12px;
+}
+
+button {
+  border: 1px solid #d8b66a;
+  background: transparent;
+  color: #e5c77f;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.content { padding: 65px 7%; }
+.eyebrow { color: #d8b66a; letter-spacing: 3px; font-size: 12px; }
+h1 { font-size: clamp(28px, 4vw, 44px); margin-bottom: 10px; }
+.subtitle { color: #9ca3af; }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 22px;
+  margin-top: 42px;
+}
+
+.card, .admin-panel {
+  padding: 26px;
+  background: #0d1426;
+  border: 1px solid rgba(216,182,106,.2);
+  border-radius: 14px;
+}
+
+.card h2, .admin-panel h2 { color: #e5c77f; font-size: 18px; }
+.card p, .admin-panel p { color: #a7afbf; line-height: 1.7; }
+.admin-panel { margin-top: 28px; }
+
+@media(max-width: 520px) {
+  .topbar { padding: 15px; flex-wrap: wrap; gap: 12px; }
+  .user-area { gap: 8px; font-size: 12px; }
+  .content { padding: 35px 20px; }
+}

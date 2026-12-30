@@ -1,0 +1,38 @@
+﻿<div class="dashboard">
+  <header class="topbar">
+    <div class="brand">Vox<strong>Desk</strong></div>
+    <div class="user-area">
+      <span>{{ auth.getUser()?.fullName }}</span>
+      <span class="role">{{ auth.getUser()?.role }}</span>
+      <button (click)="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <p class="eyebrow">VOXDESK WORKSPACE</p>
+    <h1>Welcome, {{ auth.getUser()?.fullName }}</h1>
+    <p class="subtitle">Your VoxDesk workspace is ready.</p>
+
+    <section class="cards">
+      <article class="card">
+        <h2>AI Receptionist</h2>
+        <p>AI-powered customer communication workspace.</p>
+      </article>
+      <article class="card">
+        <h2>Call Management</h2>
+        <p>Manage your customer communication activities.</p>
+      </article>
+      <article class="card">
+        <h2>Reports</h2>
+        <p>Access your workspace reports and insights.</p>
+      </article>
+    </section>
+
+    @if (auth.hasRole('ADMIN')) {
+      <section class="admin-panel">
+        <h2>Administrator Access</h2>
+        <p>You have administrator privileges.</p>
+      </section>
+    }
+  </main>
+</div>
