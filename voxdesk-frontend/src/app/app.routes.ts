@@ -1,4 +1,4 @@
-﻿import { Routes, CanActivateFn, Router } from '@angular/router';
+import { Routes, CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
 import { App as LoginComponent } from './login';
 import { DashboardComponent } from './dashboard';
@@ -30,7 +30,7 @@ const adminGuard: CanActivateFn = () => {
 
 export const routes: Routes = [
   // Default page: Live Calls UI preview
-  { path: '', redirectTo: 'live-calls', pathMatch: 'full' },
+  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
 
   // Login page remains available
   { path: 'login', component: LoginComponent },
