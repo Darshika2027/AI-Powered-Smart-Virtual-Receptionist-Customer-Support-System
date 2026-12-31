@@ -1,277 +1,302 @@
-<div class="dashboard-shell">
+<div class="dashboard-layout">
 
-  <aside class="sidebar">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" [class.sidebar-collapsed]="!sidebarOpen">
+
     <div class="brand">
-      <span class="brand-symbol">♬</span>
-      <span>Vox<strong>Desk</strong></span>
+      <div class="brand-logo">
+        <span>♧</span>
+      </div>
+      <div class="brand-text">Vox<span>Desk</span></div>
     </div>
 
-    <div class="nav-caption">MAIN MENU</div>
+    <nav class="sidebar-navigation">
 
-    <button class="nav-item"
-      [class.active]="activeNav === 'Dashboard'"
-      (click)="selectNav('Dashboard')">
-      <span>⌂</span> Dashboard
-    </button>
+      <a
+        *ngFor="let item of menuItems"
+        class="navigation-item"
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }">
 
-    <button class="nav-item"
-      [class.active]="activeNav === 'Live Calls'"
-      (click)="selectNav('Live Calls')">
-      <span>☎</span> Live Calls
-    </button>
+        <span class="navigation-icon">{{ item.icon }}</span>
+        <span class="navigation-label">{{ item.label }}</span>
 
-    <button class="nav-item"
-      [class.active]="activeNav === 'Call Records'"
-      (click)="selectNav('Call Records')">
-      <span>☷</span> Call Records
-    </button>
+      </a>
 
-    <button class="nav-item"
-      [class.active]="activeNav === 'Employees'"
-      (click)="selectNav('Employees')">
-      <span>♙</span> Employees
-    </button>
-
-    <button class="nav-item"
-      [class.active]="activeNav === 'Products & Services'"
-      (click)="selectNav('Products & Services')">
-      <span>⬡</span> Products & Services
-    </button>
-
-    <button class="nav-item"
-      [class.active]="activeNav === 'FAQs'"
-      (click)="selectNav('FAQs')">
-      <span>ⓘ</span> FAQs
-    </button>
-
-    <div class="nav-caption management">MANAGEMENT</div>
-
-    <button class="nav-item"
-      [class.active]="activeNav === 'AI Settings'"
-      (click)="selectNav('AI Settings')">
-      <span>⚙</span> AI Settings
-    </button>
-
-    <button class="nav-item"
-      [class.active]="activeNav === 'Reports'"
-      (click)="selectNav('Reports')">
-      <span>▥</span> Reports
-    </button>
-
-    <button class="nav-item"
-      [class.active]="activeNav === 'Business Details'"
-      (click)="selectNav('Business Details')">
-      <span>▤</span> Business Details
-    </button>
-
-    <button class="nav-item"
-      [class.active]="activeNav === 'Users & Roles'"
-      (click)="selectNav('Users & Roles')">
-      <span>♙</span> Users & Roles
-    </button>
+    </nav>
 
     <div class="sidebar-bottom">
-      <button class="nav-item"
-        [class.active]="activeNav === 'Settings'"
-        (click)="selectNav('Settings')">
-        <span>⚙</span> Settings
-      </button>
-
-      <button class="nav-item logout-link" (click)="logout()">
-        <span>↪</span> Sign Out
-      </button>
+      <span class="online-indicator"></span>
+      <span>System Online</span>
     </div>
+
   </aside>
 
-  <main class="dashboard-main">
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
 
-    <header class="topbar">
-      <div class="menu-icon">☰</div>
+    <!-- TOP NAVIGATION -->
+    <header class="top-header">
 
-      <div class="topbar-right">
-        <span class="notification">♟</span>
+      <button class="sidebar-toggle" (click)="toggleSidebar()" aria-label="Toggle sidebar">
+        ☰
+      </button>
 
-        <div class="profile">
-          <div class="avatar">A</div>
-          <span>{{ administrator }}</span>
-          <span class="profile-arrow">⌄</span>
-        </div>
-      </div>
-    </header>
+      <div class="header-right">
 
-    <section class="page-heading">
-      <div>
-        <h1>Dashboard</h1>
-        <p>Overview of calls and system performance</p>
-      </div>
+        <div class="header-dropdown">
 
-      <select class="period-select" [(ngModel)]="period">
-        <option>Last 7 Days</option>
-        <option>Last 30 Days</option>
-        <option>Last 90 Days</option>
-      </select>
-    </section>
+          <button class="notification-button" (click)="toggleNotifications()">
+            ♧
+            <span class="notification-indicator"></span>
+          </button>
 
-    <div class="demo-notice">
-      <span>●</span> Dashboard preview — sample data
-    </div>
-
-    <section class="stats-grid">
-
-      <article class="stat-card">
-        <div class="stat-icon">☎</div>
-        <div class="stat-info">
-          <span>Total Calls</span>
-          <strong>324</strong>
-        </div>
-        <div class="stat-change positive">↑ +18%</div>
-      </article>
-
-      <article class="stat-card">
-        <div class="stat-icon">▣</div>
-        <div class="stat-info">
-          <span>AI-Handled Calls</span>
-          <strong>251</strong>
-        </div>
-        <div class="stat-change positive">↑ +22%</div>
-      </article>
-
-      <article class="stat-card">
-        <div class="stat-icon">⇄</div>
-        <div class="stat-info">
-          <span>Transferred Calls</span>
-          <strong>56</strong>
-        </div>
-        <div class="stat-change positive">↑ +12%</div>
-      </article>
-
-      <article class="stat-card">
-        <div class="stat-icon missed-icon">☎</div>
-        <div class="stat-info">
-          <span>Missed Calls</span>
-          <strong>17</strong>
-        </div>
-        <div class="stat-change negative">↓ -6%</div>
-      </article>
-
-    </section>
-
-    <section class="dashboard-grid">
-
-      <article class="panel chart-panel">
-        <div class="panel-heading">
-          <h2>Call Volume</h2>
-          <span class="panel-subtitle">Weekly overview</span>
-        </div>
-
-        <div class="chart-area">
-          <div class="y-labels">
-            <span>100</span>
-            <span>80</span>
-            <span>60</span>
-            <span>40</span>
-            <span>20</span>
-            <span>0</span>
+          <div class="dropdown notification-dropdown" *ngIf="notificationOpen">
+            <h3>Notifications</h3>
+            <p>No new notifications.</p>
           </div>
 
-          <div class="chart-content">
-            <svg viewBox="0 0 500 230" preserveAspectRatio="none">
+        </div>
+
+        <div class="header-dropdown">
+
+          <button class="admin-button" (click)="toggleProfile()">
+            <span class="admin-avatar">A</span>
+            <span>Administrator</span>
+            <span class="dropdown-arrow">⌄</span>
+          </button>
+
+          <div class="dropdown profile-dropdown" *ngIf="profileOpen">
+            <div class="profile-details">
+              <strong>Administrator</strong>
+              <span>System Administrator</span>
+            </div>
+            <button class="logout-button" (click)="logout()">↪ Logout</button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </header>
+
+    <!-- PAGE CONTENT -->
+    <section class="dashboard-content">
+
+      <!-- PAGE TITLE -->
+      <div class="page-title-row">
+
+        <div class="page-title">
+          <h1>Dashboard</h1>
+          <p>Overview of calls and system performance</p>
+        </div>
+
+        <div class="header-dropdown">
+
+          <button class="date-filter" (click)="toggleDate()">
+            <span class="calendar-icon">▦</span>
+            {{ selectedDate }}
+            <span class="date-arrow">⌄</span>
+          </button>
+
+          <div class="dropdown date-dropdown" *ngIf="dateOpen">
+            <button (click)="changeDate('Last 7 Days')">Last 7 Days</button>
+            <button (click)="changeDate('Last 30 Days')">Last 30 Days</button>
+            <button (click)="changeDate('Last 90 Days')">Last 90 Days</button>
+            <button (click)="changeDate('This Year')">This Year</button>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- STATISTICS CARDS -->
+      <section class="statistics-grid">
+
+        <article
+          class="stat-card"
+          *ngFor="let stat of stats"
+          [class.red-card]="stat.theme === 'red'">
+
+          <div class="stat-icon">
+            {{ stat.icon }}
+          </div>
+
+          <div class="stat-information">
+            <p>{{ stat.title }}</p>
+            <h2>{{ stat.value }}</h2>
+
+            <span
+              class="stat-change"
+              [class.decrease]="stat.direction === 'down'">
+
+              <span>{{ stat.direction === 'up' ? '↑' : '↓' }}</span>
+              {{ stat.change }}
+
+            </span>
+          </div>
+
+        </article>
+
+      </section>
+
+      <!-- DASHBOARD PANELS -->
+      <section class="dashboard-panels">
+
+        <!-- CALL VOLUME CHART -->
+        <article class="dashboard-panel call-volume-panel">
+
+          <div class="panel-header">
+            <h2>Call Volume</h2>
+          </div>
+
+          <div class="chart-wrapper">
+
+            <svg class="volume-chart"
+                 viewBox="0 0 500 300"
+                 preserveAspectRatio="none">
+
               <defs>
-                <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#e9bd43" stop-opacity=".42"/>
-                  <stop offset="100%" stop-color="#e9bd43" stop-opacity=".01"/>
+                <linearGradient id="goldArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f7c642" stop-opacity=".45"/>
+                  <stop offset="100%" stop-color="#f7c642" stop-opacity=".015"/>
                 </linearGradient>
               </defs>
 
               <g class="chart-grid">
-                <line x1="0" y1="15" x2="500" y2="15"/>
-                <line x1="0" y1="55" x2="500" y2="55"/>
-                <line x1="0" y1="95" x2="500" y2="95"/>
-                <line x1="0" y1="135" x2="500" y2="135"/>
-                <line x1="0" y1="175" x2="500" y2="175"/>
-                <line x1="0" y1="215" x2="500" y2="215"/>
+                <line x1="45" y1="20" x2="480" y2="20"/>
+                <line x1="45" y1="65" x2="480" y2="65"/>
+                <line x1="45" y1="110" x2="480" y2="110"/>
+                <line x1="45" y1="155" x2="480" y2="155"/>
+                <line x1="45" y1="200" x2="480" y2="200"/>
+                <line x1="45" y1="245" x2="480" y2="245"/>
+              </g>
+
+              <g class="chart-y-labels">
+                <text x="5" y="25">100</text>
+                <text x="14" y="70">80</text>
+                <text x="14" y="115">60</text>
+                <text x="14" y="160">40</text>
+                <text x="14" y="205">20</text>
+                <text x="27" y="250">0</text>
               </g>
 
               <path
-                d="M10 165 Q45 145 75 125 T145 110 T215 125 T285 75 T355 90 T425 35 T490 25 L490 215 L10 215 Z"
-                fill="url(#chartFill)"/>
+                class="chart-area"
+                d="M45 190
+                   C75 175 90 145 120 150
+                   S165 180 190 145
+                   S225 85 250 95
+                   S285 130 315 105
+                   S355 65 385 48
+                   S435 40 455 35
+                   L455 245 L45 245 Z"/>
 
               <path
-                d="M10 165 Q45 145 75 125 T145 110 T215 125 T285 75 T355 90 T425 35 T490 25"
-                class="chart-line"/>
+                class="chart-line"
+                d="M45 190
+                   C75 175 90 145 120 150
+                   S165 180 190 145
+                   S225 85 250 95
+                   S285 130 315 105
+                   S355 65 385 48
+                   S435 40 455 35"/>
 
-              <g class="chart-points">
-                <circle cx="10" cy="165" r="4"/>
-                <circle cx="145" cy="110" r="4"/>
-                <circle cx="215" cy="125" r="4"/>
-                <circle cx="285" cy="75" r="4"/>
-                <circle cx="355" cy="90" r="4"/>
-                <circle cx="425" cy="35" r="4"/>
-                <circle cx="490" cy="25" r="4"/>
+              <g class="chart-dots">
+                <circle cx="45" cy="190" r="5"/>
+                <circle cx="120" cy="150" r="5"/>
+                <circle cx="190" cy="145" r="5"/>
+                <circle cx="250" cy="95" r="5"/>
+                <circle cx="315" cy="105" r="5"/>
+                <circle cx="385" cy="48" r="5"/>
+                <circle cx="455" cy="35" r="5"/>
               </g>
+
+              <g class="chart-x-labels">
+                <text x="45" y="280">Mon</text>
+                <text x="110" y="280">Tue</text>
+                <text x="180" y="280">Wed</text>
+                <text x="245" y="280">Thu</text>
+                <text x="310" y="280">Fri</text>
+                <text x="380" y="280">Sat</text>
+                <text x="450" y="280">Sun</text>
+              </g>
+
             </svg>
 
-            <div class="x-labels">
-              <span>Mon</span><span>Tue</span><span>Wed</span>
-              <span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
-            </div>
           </div>
-        </div>
-      </article>
 
-      <article class="panel recent-panel">
-        <div class="panel-heading">
-          <h2>Recent Calls</h2>
-          <button class="view-all" (click)="selectNav('Call Records')">
-            View All →
-          </button>
-        </div>
+        </article>
 
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Time</th>
-                <th>Caller</th>
-                <th>Type</th>
-                <th>Result</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>10:42 AM</td>
-                <td>+94 77 123 4567</td>
-                <td><span class="type-icon">▣</span> AI</td>
-                <td><span class="status answered">Answered</span></td>
-              </tr>
-              <tr>
-                <td>10:15 AM</td>
-                <td>+94 71 987 6543</td>
-                <td><span class="type-icon">⇄</span> Transfer</td>
-                <td><span class="status connected">Connected</span></td>
-              </tr>
-              <tr>
-                <td>09:50 AM</td>
-                <td>+94 76 555 2211</td>
-                <td><span class="type-icon">▣</span> AI</td>
-                <td><span class="status answered">Answered</span></td>
-              </tr>
-              <tr>
-                <td>09:27 AM</td>
-                <td>+94 77 888 3344</td>
-                <td><span class="type-icon">⇄</span> Transfer</td>
-                <td><span class="status connected">Connected</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
+        <!-- RECENT CALLS -->
+        <article class="dashboard-panel recent-calls-panel">
+
+          <div class="panel-header">
+            <h2>Recent Calls</h2>
+
+            <a routerLink="/live-calls" class="view-all-link">
+              View All →
+            </a>
+          </div>
+
+          <div class="recent-table-wrapper">
+
+            <table class="recent-calls-table">
+
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Caller</th>
+                  <th>Type</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                <tr *ngFor="let call of recentCalls">
+
+                  <td>{{ call.time }}</td>
+
+                  <td class="caller-cell">{{ call.caller }}</td>
+
+                  <td>
+                    <span class="call-type">
+                      <span class="call-type-icon">
+                        {{ call.type === 'AI' ? '▣' : '⇄' }}
+                      </span>
+                      {{ call.type }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <span
+                      class="result-badge"
+                      [class.connected]="call.status === 'connected'">
+                      {{ call.result }}
+                    </span>
+                  </td>
+
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </article>
+
+      </section>
+
+      <footer class="dashboard-footer">
+        <span>VoxDesk AI Receptionist</span>
+        <span>Administrator Dashboard</span>
+      </footer>
 
     </section>
 
-    <footer class="dashboard-footer">
-      VoxDesk · AI-Powered Smart Virtual Receptionist
-    </footer>
-
   </main>
+
 </div>
