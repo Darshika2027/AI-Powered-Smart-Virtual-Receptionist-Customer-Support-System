@@ -26,7 +26,7 @@ export class App {
   private readonly router = inject(Router);
 
   private readonly loginApi =
-    'http://localhost:8080/api/auth/login';
+    'http://localhost:8081/api/auth/login';
 
   email = '';
   password = '';

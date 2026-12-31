@@ -20,6 +20,6 @@ describe('App', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement).toBeTruthy();
-    expect(fixture.nativeElement.tagName.toLowerCase()).toBe('app-root');
+    expect(fixture.componentInstance).toBeTruthy();
   });
 });

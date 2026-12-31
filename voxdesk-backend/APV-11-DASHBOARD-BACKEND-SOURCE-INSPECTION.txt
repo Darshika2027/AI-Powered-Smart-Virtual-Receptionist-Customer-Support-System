@@ -1,0 +1,814 @@
+VOXDESK APV-11 DASHBOARD BACKEND SOURCE INSPECTION
+Generated: 12/31/2026 13:52:07
+===============================================
+
+========== src/main/java/com/voxdesk/config/SecurityConfig.java ==========
+package com.voxdesk.config;
+
+import com.voxdesk.security.JwtAuthenticationFilter;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
+
+@Configuration
+public class SecurityConfig {
+
+    private final JwtAuthenticationFilter jwtFilter;
+
+    public SecurityConfig(JwtAuthenticationFilter jwtFilter) {
+        this.jwtFilter = jwtFilter;
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+            .csrf(csrf -> csrf.disable())
+            .cors(Customizer.withDefaults())
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers("/api/auth/**").permitAll()
+                .anyRequest().authenticated()
+            )
+            .addFilterBefore(
+                jwtFilter, UsernamePasswordAuthenticationFilter.class
+            );
+
+        return http.build();
+    }
+
+    @Bean
+    CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(List.of(
+            "http://localhost:4300",
+            "http://127.0.0.1:4300"
+        ));
+        config.setAllowedMethods(
+            List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
+        );
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        config.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source =
+            new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
+    }
+}
+
+
+========== src/main/java/com/voxdesk/security/JwtAuthenticationFilter.java ==========
+package com.voxdesk.security;
+
+import com.voxdesk.service.JwtService;
+import com.voxdesk.repository.StaffRepository;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+import java.util.List;
+
+@Component
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private final JwtService jwtService;
+    private final StaffRepository repository;
+
+    public JwtAuthenticationFilter(
+        JwtService jwtService,
+        StaffRepository repository
+    ) {
+        this.jwtService = jwtService;
+        this.repository = repository;
+    }
+
+    @Override
+    protected void doFilterInternal(
+        HttpServletRequest request,
+        HttpServletResponse response,
+        FilterChain chain
+    ) throws ServletException, IOException {
+
+        String header = request.getHeader("Authorization");
+
+        if (header != null && header.startsWith("Bearer ")) {
+            String token = header.substring(7);
+
+            try {
+                if (jwtService.isValid(token)) {
+                    String email = jwtService.extractEmail(token);
+
+                    repository.findByEmailIgnoreCase(email).ifPresent(staff -> {
+                        if (staff.isEnabled()) {
+                            var authentication =
+                                new UsernamePasswordAuthenticationToken(
+                                    staff.getEmail(),
+                                    null,
+                                    List.of(new SimpleGrantedAuthority(
+                                        "ROLE_" + staff.getRole()
+                                    ))
+                                );
+                            SecurityContextHolder.getContext()
+                                .setAuthentication(authentication);
+                        }
+                    });
+                }
+            } catch (Exception ignored) {
+                SecurityContextHolder.clearContext();
+            }
+        }
+
+        chain.doFilter(request, response);
+    }
+}
+
+
+========== src/main/java/com/voxdesk/controller/LiveCallsController.java ==========
+package com.voxdesk.controller;
+
+import com.voxdesk.dto.livecalls.*;
+import com.voxdesk.entity.*;
+import com.voxdesk.service.LiveCallsService;
+import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/live-calls")
+public class LiveCallsController {
+
+    private final LiveCallsService service;
+
+    public LiveCallsController(LiveCallsService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public List<CallRecord> getCalls(
+        @RequestParam(required = false) String status
+    ) {
+        return service.getCalls(status);
+    }
+
+    @GetMapping("/stats")
+    public Map<String, Object> stats() {
+        return service.getStats();
+    }
+
+    @GetMapping("/{id}")
+    public CallRecord getCall(@PathVariable Long id) {
+        return service.getCall(id);
+    }
+
+    @PostMapping("/simulate")
+    public CallRecord simulate(@Valid @RequestBody SimulateCallRequest request) {
+        return service.simulate(request);
+    }
+
+    @PatchMapping("/{id}/mute")
+    public CallRecord mute(
+        @PathVariable Long id,
+        @RequestBody ToggleRequest request
+    ) {
+        return service.setMute(id, request.enabled());
+    }
+
+    @PatchMapping("/{id}/hold")
+    public CallRecord hold(
+        @PathVariable Long id,
+        @RequestBody ToggleRequest request
+    ) {
+        return service.setHold(id, request.enabled());
+    }
+
+    @PostMapping("/{id}/end")
+    public CallRecord end(@PathVariable Long id) {
+        return service.endCall(id);
+    }
+
+    @PostMapping("/{id}/transfer")
+    public CallTransferAttempt transfer(
+        @PathVariable Long id,
+        @Valid @RequestBody TransferRequest request
+    ) {
+        return service.transfer(id, request);
+    }
+
+    @PostMapping("/{id}/notes")
+    public CallNote addNote(
+        @PathVariable Long id,
+        @Valid @RequestBody NoteRequest request,
+        Authentication authentication
+    ) {
+        return service.addNote(id, request, authentication.getName());
+    }
+
+    @GetMapping("/{id}/notes")
+    public List<CallNote> notes(@PathVariable Long id) {
+        return service.getNotes(id);
+    }
+
+    @PostMapping("/{id}/transcript")
+    public CallTranscriptMessage addTranscript(
+        @PathVariable Long id,
+        @Valid @RequestBody TranscriptRequest request
+    ) {
+        return service.addTranscript(id, request);
+    }
+
+    @GetMapping("/{id}/transcript")
+    public List<CallTranscriptMessage> transcript(@PathVariable Long id) {
+        return service.getTranscript(id);
+    }
+
+    @GetMapping("/{id}/transfers")
+    public List<CallTransferAttempt> transfers(@PathVariable Long id) {
+        return service.getTransfers(id);
+    }
+
+    @GetMapping("/employees/availability")
+    public List<Map<String, Object>> employeeAvailability() {
+        return service.getEmployeeAvailability();
+    }
+
+    @PutMapping("/employees/{staffId}/availability")
+    public EmployeePresence availability(
+        @PathVariable Long staffId,
+        @Valid @RequestBody AvailabilityRequest request
+    ) {
+        return service.setAvailability(staffId, request);
+    }
+}
+
+
+========== src/main/java/com/voxdesk/service/LiveCallsService.java ==========
+package com.voxdesk.service;
+
+import com.voxdesk.dto.livecalls.*;
+import com.voxdesk.entity.*;
+import com.voxdesk.repository.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+@Service
+@Transactional
+public class LiveCallsService {
+
+    private final CallRecordRepository calls;
+    private final CallTranscriptRepository transcripts;
+    private final CallTransferRepository transfers;
+    private final CallNoteRepository notes;
+    private final EmployeePresenceRepository presence;
+    private final StaffRepository staff;
+
+    public LiveCallsService(
+        CallRecordRepository calls,
+        CallTranscriptRepository transcripts,
+        CallTransferRepository transfers,
+        CallNoteRepository notes,
+        EmployeePresenceRepository presence,
+        StaffRepository staff
+    ) {
+        this.calls = calls;
+        this.transcripts = transcripts;
+        this.transfers = transfers;
+        this.notes = notes;
+        this.presence = presence;
+        this.staff = staff;
+    }
+
+    public List<CallRecord> getCalls(String status) {
+        List<CallRecord> result = calls.findAllByOrderByStartedAtDesc();
+        if (status == null || status.isBlank()) return result;
+        return result.stream()
+            .filter(c -> status.equalsIgnoreCase(c.status))
+            .toList();
+    }
+
+    public CallRecord getCall(Long id) {
+        return calls.findById(id).orElseThrow(
+            () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Call not found.")
+        );
+    }
+
+    public CallRecord simulate(SimulateCallRequest request) {
+        CallRecord call = new CallRecord();
+        call.providerCallId = "SIM-" + UUID.randomUUID();
+        call.callerNumber = request.callerNumber();
+        call.customerName = request.customerName();
+        call.status = "ACTIVE";
+        call.source = "SIMULATED";
+        call.startedAt = LocalDateTime.now();
+        return calls.save(call);
+    }
+
+    public CallRecord setMute(Long id, Boolean enabled) {
+        CallRecord call = getCall(id);
+        call.muted = Boolean.TRUE.equals(enabled);
+        return calls.save(call);
+    }
+
+    public CallRecord setHold(Long id, Boolean enabled) {
+        CallRecord call = getCall(id);
+        call.onHold = Boolean.TRUE.equals(enabled);
+        call.status = Boolean.TRUE.equals(enabled) ? "ON_HOLD" : "ACTIVE";
+        return calls.save(call);
+    }
+
+    public CallRecord endCall(Long id) {
+        CallRecord call = getCall(id);
+        if (!List.of("COMPLETED", "FAILED", "MISSED").contains(call.status)) {
+            call.endedAt = LocalDateTime.now();
+            call.durationSeconds = Duration.between(
+                call.startedAt, call.endedAt
+            ).getSeconds();
+            call.status = "COMPLETED";
+            call.onHold = false;
+            call.muted = false;
+
+            if (call.assignedEmployeeId != null) {
+                presence.findById(call.assignedEmployeeId).ifPresent(p -> {
+                    if ("BUSY".equals(p.availability)) {
+                        p.availability = "AVAILABLE";
+                        presence.save(p);
+                    }
+                });
+            }
+        }
+        return calls.save(call);
+    }
+
+    public CallTransferAttempt transfer(Long callId, TransferRequest request) {
+        CallRecord call = getCall(callId);
+
+        if (!staff.existsById(request.employeeId())) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Employee not found."
+            );
+        }
+
+        EmployeePresence employee = presence.findById(request.employeeId())
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.CONFLICT, "Employee availability has not been configured."
+            ));
+
+        CallTransferAttempt attempt = new CallTransferAttempt();
+        attempt.callId = callId;
+        attempt.employeeId = request.employeeId();
+        attempt.notes = request.notes();
+
+        if (!"AVAILABLE".equalsIgnoreCase(employee.availability)) {
+            attempt.result = "EMPLOYEE_UNAVAILABLE";
+            transfers.save(attempt);
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Selected employee is not available."
+            );
+        }
+
+        employee.availability = "BUSY";
+        presence.save(employee);
+
+        call.assignedEmployeeId = request.employeeId();
+        call.status = "TRANSFERRED";
+        calls.save(call);
+
+        attempt.result = "TRANSFER_REQUESTED";
+        return transfers.save(attempt);
+    }
+
+    public CallNote addNote(Long callId, NoteRequest request, String username) {
+        getCall(callId);
+        CallNote note = new CallNote();
+        note.callId = callId;
+        note.noteText = request.noteText().trim();
+        note.createdBy = username;
+        return notes.save(note);
+    }
+
+    public CallTranscriptMessage addTranscript(
+        Long callId, TranscriptRequest request
+    ) {
+        getCall(callId);
+        if (!List.of("AI", "CUSTOMER", "EMPLOYEE", "SYSTEM")
+            .contains(request.speaker().toUpperCase())) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Invalid transcript speaker."
+            );
+        }
+
+        CallTranscriptMessage message = new CallTranscriptMessage();
+        message.callId = callId;
+        message.speaker = request.speaker().toUpperCase();
+        message.messageText = request.messageText().trim();
+        return transcripts.save(message);
+    }
+
+    public List<CallTranscriptMessage> getTranscript(Long callId) {
+        getCall(callId);
+        return transcripts.findByCallIdOrderByTimestampAsc(callId);
+    }
+
+    public List<CallTransferAttempt> getTransfers(Long callId) {
+        getCall(callId);
+        return transfers.findByCallIdOrderByAttemptTimeDesc(callId);
+    }
+
+    public List<CallNote> getNotes(Long callId) {
+        getCall(callId);
+        return notes.findByCallIdOrderByCreatedAtDesc(callId);
+    }
+
+    public EmployeePresence setAvailability(
+        Long staffId, AvailabilityRequest request
+    ) {
+        if (!staff.existsById(staffId)) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Employee not found."
+            );
+        }
+
+        String value = request.availability().toUpperCase();
+
+        if (!List.of("AVAILABLE", "BUSY", "OFFLINE").contains(value)) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Availability must be AVAILABLE, BUSY or OFFLINE."
+            );
+        }
+
+        EmployeePresence employee = presence.findById(staffId)
+            .orElseGet(() -> {
+                EmployeePresence p = new EmployeePresence();
+                p.staffId = staffId;
+                return p;
+            });
+
+        employee.availability = value;
+        return presence.save(employee);
+    }
+
+    public List<Map<String, Object>> getEmployeeAvailability() {
+        return staff.findAll().stream().map(employee -> {
+            EmployeePresence p = presence.findById(employee.getId())
+                .orElse(null);
+
+            return Map.<String, Object>of(
+                "employeeId", employee.getId(),
+                "fullName", employee.getFullName(),
+                "email", employee.getEmail(),
+                "availability",
+                    p == null ? "OFFLINE" : p.availability
+            );
+        }).toList();
+    }
+
+    public Map<String, Object> getStats() {
+        List<CallRecord> all = calls.findAll();
+
+        long active = all.stream().filter(c ->
+            List.of("ACTIVE", "RINGING", "ON_HOLD").contains(c.status)
+        ).count();
+
+        long transferred = all.stream().filter(c ->
+            "TRANSFERRED".equals(c.status)
+        ).count();
+
+        long completed = all.stream().filter(c ->
+            "COMPLETED".equals(c.status)
+        ).count();
+
+        long missed = all.stream().filter(c ->
+            "MISSED".equals(c.status) || "FAILED".equals(c.status)
+        ).count();
+
+        return Map.of(
+            "totalCalls", all.size(),
+            "activeCalls", active,
+            "transferredCalls", transferred,
+            "completedCalls", completed,
+            "missedCalls", missed
+        );
+    }
+}
+
+
+========== src/main/java/com/voxdesk/entity/CallRecord.java ==========
+package com.voxdesk.entity;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "call_records")
+public class CallRecord {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    public Long id;
+
+    @Column(unique = true)
+    public String providerCallId;
+
+    public String callerNumber;
+    public String customerName;
+
+    @Column(nullable = false)
+    public String status = "RINGING";
+
+    public LocalDateTime startedAt;
+    public LocalDateTime endedAt;
+    public Long durationSeconds;
+
+    public Boolean muted = false;
+    public Boolean onHold = false;
+
+    public Long assignedEmployeeId;
+    public String summary;
+    public String source = "SIMULATED";
+
+    @PrePersist
+    public void onCreate() {
+        if (startedAt == null) startedAt = LocalDateTime.now();
+        if (muted == null) muted = false;
+        if (onHold == null) onHold = false;
+        if (status == null) status = "RINGING";
+    }
+}
+
+
+========== src/main/java/com/voxdesk/entity/Staff.java ==========
+package com.voxdesk.entity;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "staff_users")
+public class Staff {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 100)
+    private String fullName;
+
+    @Column(nullable = false, unique = true, length = 150)
+    private String email;
+
+    @Column(nullable = false)
+    private String password;
+
+    @Column(nullable = false, length = 30)
+    private String role = "STAFF";
+
+    @Column(nullable = false)
+    private boolean enabled = true;
+
+    private LocalDateTime createdAt = LocalDateTime.now();
+
+    public Long getId() { return id; }
+    public String getFullName() { return fullName; }
+    public void setFullName(String fullName) { this.fullName = fullName; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
+    public boolean isEnabled() { return enabled; }
+    public void setEnabled(boolean enabled) { this.enabled = enabled; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+}
+
+
+========== src/main/java/com/voxdesk/entity/EmployeePresence.java ==========
+package com.voxdesk.entity;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "employee_presence")
+public class EmployeePresence {
+    @Id
+    public Long staffId;
+
+    @Column(nullable = false)
+    public String availability = "OFFLINE";
+
+    public LocalDateTime updatedAt;
+
+    @PrePersist
+    @PreUpdate
+    public void updateTime() {
+        updatedAt = LocalDateTime.now();
+    }
+}
+
+
+========== src/main/java/com/voxdesk/entity/CallTransferAttempt.java ==========
+package com.voxdesk.entity;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "call_transfer_attempts")
+public class CallTransferAttempt {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    public Long id;
+
+    @Column(nullable = false)
+    public Long callId;
+
+    public Long employeeId;
+    public String result;
+    public String notes;
+    public LocalDateTime attemptTime;
+
+    @PrePersist
+    public void onCreate() {
+        if (attemptTime == null) attemptTime = LocalDateTime.now();
+    }
+}
+
+
+========== src/main/java/com/voxdesk/repository/CallRecordRepository.java ==========
+package com.voxdesk.repository;
+
+import com.voxdesk.entity.CallRecord;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+
+public interface CallRecordRepository extends JpaRepository<CallRecord, Long> {
+    List<CallRecord> findAllByOrderByStartedAtDesc();
+}
+
+
+========== src/main/java/com/voxdesk/repository/StaffRepository.java ==========
+package com.voxdesk.repository;
+
+import com.voxdesk.entity.Staff;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.Optional;
+
+public interface StaffRepository extends JpaRepository<Staff, Long> {
+    Optional<Staff> findByEmailIgnoreCase(String email);
+    boolean existsByEmailIgnoreCase(String email);
+}
+
+
+========== src/main/java/com/voxdesk/repository/EmployeePresenceRepository.java ==========
+package com.voxdesk.repository;
+
+import com.voxdesk.entity.EmployeePresence;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+
+public interface EmployeePresenceRepository extends JpaRepository<EmployeePresence, Long> {
+    List<EmployeePresence> findByAvailabilityIgnoreCase(String availability);
+}
+
+
+========== src/main/java/com/voxdesk/repository/CallTransferRepository.java ==========
+package com.voxdesk.repository;
+
+import com.voxdesk.entity.CallTransferAttempt;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+
+public interface CallTransferRepository extends JpaRepository<CallTransferAttempt, Long> {
+    List<CallTransferAttempt> findByCallIdOrderByAttemptTimeDesc(Long callId);
+}
+
+
+========== src/main/java/com/voxdesk/dto/AuthResponse.java ==========
+package com.voxdesk.dto;
+
+public record AuthResponse(
+    String token,
+    String tokenType,
+    Long userId,
+    String fullName,
+    String email,
+    String role,
+    String message
+) {}
+
+
+========== src/main/java/com/voxdesk/service/AuthService.java ==========
+package com.voxdesk.service;
+
+import com.voxdesk.dto.*;
+import com.voxdesk.entity.Staff;
+import com.voxdesk.repository.StaffRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class AuthService {
+
+    private final StaffRepository repository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+
+    public AuthService(
+        StaffRepository repository,
+        PasswordEncoder passwordEncoder,
+        JwtService jwtService
+    ) {
+        this.repository = repository;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
+    }
+
+    public AuthResponse register(RegisterRequest request) {
+        String email = request.email().trim().toLowerCase();
+
+        if (repository.existsByEmailIgnoreCase(email)) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "An account with this email already exists."
+            );
+        }
+
+        Staff staff = new Staff();
+        staff.setFullName(request.fullName().trim());
+        staff.setEmail(email);
+        staff.setPassword(passwordEncoder.encode(request.password()));
+        staff.setRole("STAFF");
+
+        Staff saved = repository.save(staff);
+        return response(saved, "Staff account created successfully.");
+    }
+
+    public AuthResponse login(LoginRequest request) {
+        Staff staff = repository.findByEmailIgnoreCase(
+            request.email().trim()
+        ).orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.UNAUTHORIZED, "Invalid email or password."
+        ));
+
+        if (!staff.isEnabled() ||
+            !passwordEncoder.matches(request.password(), staff.getPassword())) {
+            throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED, "Invalid email or password."
+            );
+        }
+
+        return response(staff, "Login successful.");
+    }
+
+    private AuthResponse response(Staff staff, String message) {
+        return new AuthResponse(
+            jwtService.generateToken(staff),
+            "Bearer",
+            staff.getId(),
+            staff.getFullName(),
+            staff.getEmail(),
+            staff.getRole(),
+            message
+        );
+    }
+}
+
